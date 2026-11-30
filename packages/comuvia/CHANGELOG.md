@@ -1,5 +1,23 @@
 # comuvia changelog
 
+## 0.1.4 — 2026-11-30
+
+Two additive application profiles and deliverable selectors on the unchanged `comuvia/0.1` schema and `comuvia-store/1` layout. Zero runtime dependencies; `org.comuvia.dependencies/v1` and `v2`, `binary-brier-v1` and every existing issue code are unchanged, and existing 0.1.0 to 0.1.3 records, stores and evaluations remain byte-for-byte compatible.
+
+- **Deliverable selectors (`org.comuvia.dependencies/v3`, `comuvia.selectors`).**
+  - `org.comuvia.dependencies/v3` keeps the `v2` envelope and adds two structured `selection` kinds: `table_cell` (`sheet`, A1 `range`, optional `header` and `formula_sha256`) and `document_span` (`locator_kind`, `block_id`, optional `index` and `quote`). An invalid `v3` selection is `invalid_profile` at the edge's `/selection`; `v2` still refuses the new kinds.
+  - `impact(..., contents=...)` resolves `table_cell` in tabular JSON (`sheets` with `cells` or a row grid) and CSV (`sheet` `"csv"` or `"default"`), with a `formula_sha256` pin checked on every present cell, and `document_span` in a JSON block map (`blocks`) or, with a quote, in plain UTF-8 text. Other bytes are `unscoped`. The report's `profile` names the highest version present.
+  - `parse_a1_range()`, `table_cell_selector()` and `document_span_selector()` build the selections and refuse bad values with `invalid_selector`.
+- **Citation hygiene (`comuvia.profiles.citation_hygiene`, `org.comuvia.citation-hygiene/v1`).**
+  - `inspect_url(url, *, domain_tiers=None)`, offline: AI-assistant referral parameters (exact name and lowercased value; `canonical_url` drops only the matching pairs, byte for byte, keeping the fragment), chat-share and AI-search wrapper links, bare homepages, and an authority tier. The built-in tier table holds only `.gov`, `.mil`, `.gov.uk`, `.gc.ca`, `.gov.au` and `.europa.eu` (`primary_official`); every other host is `general_web` unless the caller's `domain_tiers` says otherwise.
+  - `check_citation_hygiene(records, *, contents=None, domain_tiers=None, strict=True, scope="bundle")` returns sorted `HygieneIssue` findings with nine codes: `llm_referral_leak`, `chat_share_wrapper_url`, `authority_tier_mismatch`, `bare_homepage_citation`, `unretained_primary_claim`, `verbatim_quote_mismatch`, `invalid_citation_profile`, `unverified_upstream` and `upstream_excerpt_as_support`. Quotes are checked only against bytes whose digest matches the cited record; `strict` changes severity only. A finding whose record label is `#<position>` names a record that could not be indexed (a missing or mistyped `record_type`, `id` or `revision`); its pointer names the field.
+  - Cited upstream sources that were not analysed: `cites` on a `source_assertion` (the citation's selector, a pin to a reference-only snapshot or `{"unknown": "not_identified"}`, how it was identified, and whether it was `analysed`, `not_analysed` for a neutral reason, or `human_reviewed`), `excerpt_of_upstream`, and `upstream_disclosed` on a claim's citation.
+- **Whole-bundle verification (`comuvia.bundle`, `comuvia.cli`).** `verify_bundle()` runs the hygiene check when a record carries the profile (on those records and the snapshots they cite) or with `check_hygiene=True` (whole bundle), takes `domain_tiers`, reports error-severity findings as issues and sets `BundleReport.hygiene_checked`. `comuvia bundle verify --citation-hygiene` sets `check_hygiene`, and the text summary of `comuvia bundle verify` now ends with `, hygiene=True` or `, hygiene=False`. A `domain_tiers` table the profile refuses raises `RefusalError` (`invalid_citation_profile`) whether or not the check runs.
+- **Known behaviour.**
+  - Hosts and paths are compared as written: a percent-encoded host or path, or a path in another letter case, is not decoded or folded, so it does not match a wrapper or tier entry.
+  - `verify_bundle` reports a wrong verbatim quote on an assertion twice: once by the core selector check and once as `verbatim_quote_mismatch`.
+  - A `table_cell` range outside both revisions' data is `unchanged`. On a multi-cell range, `formula_sha256` passes only if every formula in it is the same text, so relative formulas end `unscoped`; on CSV the pin has no effect.
+
 ## 0.1.3 — 2026-11-20
 
 Additive profile validation, selection-aware correction impact, pin-cascade/content builders, deterministic quote locating, audiovisual `media_time` verification, whole-bundle verification and runtime wheel identity on the unchanged `comuvia/0.1` schema and `comuvia-store/1` layout. Zero runtime dependencies; existing 0.1.0, 0.1.1 and 0.1.2 records, stores and evaluations remain byte-for-byte compatible.

@@ -1,0 +1,61 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "card-calder-dredging-reserve",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "application/json",
+    "byte_length": 60,
+    "digest": "sha256:9b3ab90a348a0998e60e082e5994a9a2426e33bbad7d14e1fb3152466af75eac"
+  },
+  "content_schema": "summary-card/1",
+  "origin": {
+    "name": "Synthetic advisory desk (fictional)",
+    "locator": "https://example.org/synthetic/advisory-desk"
+  },
+  "published_at": {
+    "date": "2027-01-11",
+    "precision": "day"
+  },
+  "retrieved_at": "2027-01-11T09:00:00Z",
+  "units": [
+    "CU m"
+  ],
+  "rights_reference": {
+    "unknown": "synthetic_fixture"
+  },
+  "access": "public",
+  "locator": "https://example.org/synthetic/port-calder/card-calder-dredging-reserve",
+  "extensions": {
+    "org.comuvia.dependencies/v3": {
+      "value_origin": "derived",
+      "meaning": {
+        "measure": "port_operating_results",
+        "unit": "CU m",
+        "period": "FY2026",
+        "geography": "Port Calder (fictional)"
+      },
+      "coverage": "complete",
+      "depends_on": [
+        {
+          "role": "data_input",
+          "pin": {
+            "record_type": "resource_snapshot",
+            "id": "src-calder-model",
+            "revision": 1,
+            "digest": "sha256:078bb48755b8e8389bd28e733a0449a3c54d5b2b551cee35b6bf6b21125c89cc"
+          },
+          "selection": {
+            "kind": "table_cell",
+            "sheet": "P&L",
+            "range": "C20"
+          }
+        }
+      ]
+    }
+  },
+  "recorded_by": "fixture:synthetic-recorder",
+  "recorded_at": "2027-01-11T09:00:00Z"
+}

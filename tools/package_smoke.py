@@ -513,6 +513,7 @@ def command_check(args: argparse.Namespace) -> dict:
                 "tutorial_g_edition_review.py",
                 "tutorial_h_pinned_evaluation.py",
                 "tutorial_j_bundle_and_selection.py",
+                "tutorial_k_citation_hygiene.py",
             ]
             if "foreglass" in present:
                 names.append("tutorial_c_foreglass.py")

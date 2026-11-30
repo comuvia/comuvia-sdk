@@ -1,0 +1,30 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "src-calder-filing",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "filing",
+  "locator": "https://filings.example.org/calder/fy2026-annual-excerpt.txt",
+  "captured_at": "2027-01-10T09:00:00Z",
+  "source_published_at": {
+    "date": "2027-01-08",
+    "precision": "day"
+  },
+  "source_version": "1",
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "retained": true,
+    "byte_length": 203,
+    "digest": "sha256:2fbe2a7bad3849ce8d0687229d7657cdd5cd43c77490c10022184408b38d763e"
+  },
+  "language": "en",
+  "captured_assets": [
+    "filing_text"
+  ],
+  "not_captured": [],
+  "extensions": {},
+  "recorded_by": "fixture:synthetic-recorder",
+  "recorded_at": "2027-01-10T09:00:00Z"
+}

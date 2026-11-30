@@ -1,0 +1,49 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "card-calder-volumes",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "application/json",
+    "byte_length": 199,
+    "digest": "sha256:198be5c8c19353bcc9cd5e4519bfc32eca0505dce5271ede0b5e059a31f152b0"
+  },
+  "content_schema": "summary-card/1",
+  "origin": {
+    "name": "Synthetic advisory desk (fictional)",
+    "locator": "https://example.org/synthetic/advisory-desk"
+  },
+  "published_at": {
+    "date": "2027-01-11",
+    "precision": "day"
+  },
+  "retrieved_at": "2027-01-11T09:00:00Z",
+  "units": [
+    "percent"
+  ],
+  "rights_reference": {
+    "unknown": "synthetic_fixture"
+  },
+  "access": "public",
+  "locator": "https://example.org/synthetic/port-calder/card-calder-volumes",
+  "extensions": {
+    "org.comuvia.citation-hygiene/v1": {
+      "claim_criticality": "quantitative",
+      "citations": [
+        {
+          "pin": {
+            "record_type": "source_assertion",
+            "id": "asr-calder-desk-volumes",
+            "revision": 1,
+            "digest": "sha256:f56206d1828b915ea172f370bbd9986892744414504b343853e153a2528c64d0"
+          },
+          "upstream_disclosed": true
+        }
+      ]
+    }
+  },
+  "recorded_by": "fixture:synthetic-recorder",
+  "recorded_at": "2027-01-11T09:00:00Z"
+}

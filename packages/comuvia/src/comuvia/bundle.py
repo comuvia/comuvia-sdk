@@ -26,6 +26,7 @@ from .identity import (
     verify,
 )
 from .issues import Issue, RefusalError
+from .profiles import citation_hygiene as _ch
 from .profiles import dependencies as _deps
 from .profiles import edition_review as _er
 from .selectors import check_selector
@@ -334,6 +335,7 @@ class BundleReport:
     embedded_checked: int
     expectation_checked: bool
     issues: tuple[Issue, ...]
+    hygiene_checked: bool = False
 
     @property
     def ok(self) -> bool:
@@ -405,8 +407,21 @@ def verify_bundle(
     locate_embedded: Callable | None = None,
     exempt_embedded: Mapping | None = None,
     expectation_manifest: Mapping | None = None,
+    check_hygiene: bool = False,
+    domain_tiers: Mapping[str, str] | None = None,
 ) -> BundleReport:
-    """Verify an evidence bundle offline across records, bytes, selectors, profiles and expectations."""
+    """Verify an evidence bundle offline across records, bytes, selectors, profiles and expectations.
+
+    Citation hygiene (``org.comuvia.citation-hygiene/v1``) runs when ``check_profiles`` is
+    true and any record carries that extension (its rules then apply to those records and
+    the snapshots they cite), or when ``check_hygiene`` is true (whole bundle). It uses only
+    digest-verified contents and ``domain_tiers`` (the caller's tier entries); error-severity
+    findings are reported as issues, while warnings are returned only by
+    ``comuvia.profiles.citation_hygiene.check_citation_hygiene``. A ``domain_tiers`` table
+    that the profile refuses raises ``RefusalError`` (``invalid_citation_profile``) whether or
+    not the check runs.
+    """
+    _ch._compile_tiers(domain_tiers)  # a bad table is refused even when hygiene does not run
     bodies, issues_list = _load_bundle_source(source)
     issues: set[Issue] = set(issues_list)
     resolve_content = _make_content_resolver(contents)
@@ -498,6 +513,25 @@ def verify_bundle(
                         issues.add(Issue(f"{rec_name}:/content", reasons.INVALID_PROFILE,
                                          f"edition-review/1 {rev_report['state']}: {reason_code}"))
 
+    hygiene_checked = False
+    profiled_hygiene = check_profiles and _ch.carries_profile(valid_bodies)
+    if check_hygiene or profiled_hygiene:
+        hygiene_checked = True
+        findings = _ch.check_citation_hygiene(
+            valid_bodies,
+            contents=verified_contents,
+            domain_tiers=domain_tiers,
+            strict=True,
+            scope="bundle" if check_hygiene else "profiled",
+        )
+        for finding in findings:
+            if finding.severity != "error":
+                continue
+            message = f"citation-hygiene/v1 {finding.code}"
+            if finding.canonical_url:
+                message += f"; without referral parameters: {finding.canonical_url}"
+            issues.add(Issue(f"{finding.record}:{finding.pointer}", finding.code, message))
+
     embedded_checked = 0
     if check_embedded_pins:
         def _lookup_pin(target):
@@ -573,4 +607,5 @@ def verify_bundle(
         embedded_checked=embedded_checked,
         expectation_checked=expectation_checked,
         issues=tuple(sorted(issues)),
+        hygiene_checked=hygiene_checked,
     )

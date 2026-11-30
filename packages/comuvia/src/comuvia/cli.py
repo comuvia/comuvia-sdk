@@ -441,6 +441,7 @@ def cmd_bundle_verify(args, out: _Output) -> int:
         check_embedded_pins=bool(args.check_embedded or args.embedded_map),
         locate_embedded=_locate_embedded if args.embedded_map else None,
         expectation_manifest=exp_manifest,
+        check_hygiene=args.citation_hygiene,
     )
     data = {
         "ok": report.ok,
@@ -450,13 +451,14 @@ def cmd_bundle_verify(args, out: _Output) -> int:
         "profiles_checked": report.profiles_checked,
         "embedded_checked": report.embedded_checked,
         "expectation_checked": report.expectation_checked,
+        "hygiene_checked": report.hygiene_checked,
         "issues": _issues(report.issues),
     }
     lines = [
         f"{'OK' if report.ok else 'PROBLEMS FOUND'}: records={report.records_checked}, "
         f"contents={report.contents_checked}, selectors={report.selectors_checked}, "
         f"profiles={report.profiles_checked}, embedded={report.embedded_checked}, "
-        f"expectation={report.expectation_checked}"
+        f"expectation={report.expectation_checked}, hygiene={report.hygiene_checked}"
     ] + _issue_lines(report.issues)
     out.emit(data, lines)
     return OK if report.ok else FAILED
@@ -615,10 +617,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--content-map", help="JSON mapping 'type/id/rN' to retained content file paths")
     p.add_argument("--require-content", action="store_true", help="fail if any retained snapshot or descriptor lacks content bytes")
     p.add_argument("--no-selectors", action="store_true", help="skip source_assertion selector checks")
-    p.add_argument("--no-profiles", action="store_true", help="skip dependency and edition-review profile checks")
+    p.add_argument("--no-profiles", action="store_true", help="skip dependency, edition-review and citation-hygiene profile checks")
     p.add_argument("--check-embedded", action="store_true", help="check embedded pins and {file|path, sha256} references in JSON artifacts")
     p.add_argument("--embedded-map", help="JSON mapping embedded locator strings to file paths")
     p.add_argument("--expectation", help="independently retained expectation manifest JSON")
+    p.add_argument("--citation-hygiene", action="store_true",
+                   help="apply org.comuvia.citation-hygiene/v1 rules to the whole bundle (they apply to records "
+                        "carrying the extension without this flag)")
     p.set_defaults(handler=cmd_bundle_verify)
     p = bundle.add_parser("expectation", parents=[common], help="emit an expectation manifest for a store or JSONL bundle")
     p.add_argument("target", help="store directory or JSONL file")

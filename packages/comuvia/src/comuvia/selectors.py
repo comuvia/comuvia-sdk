@@ -3,20 +3,38 @@
 The caller supplies retained bytes and optional timeline metadata; nothing is fetched and
 no locator is dereferenced. Positions are Unicode code points over UTF-8-decoded text,
 end-exclusive.
+
+Also builds the two structured deliverable selectors of ``org.comuvia.dependencies/v3``:
+``table_cell`` (a worksheet or grid name and an A1 cell or rectangular range) and
+``document_span`` (a page, slide, section, footnote, table or paragraph block with an
+optional verbatim quote anchor). No spreadsheet, slide or PDF reader is involved: adapters
+outside ``comuvia`` produce the canonical JSON, CSV or UTF-8 text that the selectors address.
 """
 
 from __future__ import annotations
 
 import copy
 import math
+import re
+import unicodedata
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from . import reasons
 from .builders import _MARKER_CODE, _has_surrogate, _plain_copy, not_applicable_marker
-from .identity import content_digest, is_marker
+from .identity import DIGEST_PATTERN, MAX_SAFE_INTEGER, content_digest, is_marker
 from .issues import Issue, RefusalError
 from .validation import as_integer
+
+DOCUMENT_LOCATOR_KINDS = ("page", "slide", "section", "footnote", "table", "paragraph")
+MAX_NAME_CHARS = 255
+_A1_RANGE = re.compile(r"([A-Z]{1,3})([1-9][0-9]{0,6})(?::([A-Z]{1,3})([1-9][0-9]{0,6}))?\Z")
+_A1_CELL = re.compile(r"([A-Z]{1,3})([1-9][0-9]{0,6})\Z")
+_TABLE_CELL_REQUIRED = frozenset({"kind", "sheet", "range"})
+_TABLE_CELL_OPTIONAL = frozenset({"header", "formula_sha256"})
+_DOCUMENT_SPAN_REQUIRED = frozenset({"kind", "locator_kind", "block_id"})
+_DOCUMENT_SPAN_OPTIONAL = frozenset({"index", "quote"})
+_QUOTE_KEYS = frozenset({"exact", "prefix", "suffix"})
 
 
 @dataclass(frozen=True)
@@ -263,3 +281,158 @@ def check_selector(
     if not checked:
         return SelectorCheck("unavailable", (), ())
     return SelectorCheck("mismatch" if issues else "match", tuple(checked), tuple(issues))
+
+
+def _column_number(letters: str) -> int:
+    number = 0
+    for ch in letters:
+        number = number * 26 + (ord(ch) - ord("A") + 1)
+    return number
+
+
+def a1_cell(text) -> tuple[int, int] | None:
+    """``(column, row)`` (1-based) of a single A1 cell such as ``"C14"``, or ``None``."""
+    match = _A1_CELL.match(text) if isinstance(text, str) else None
+    if match is None:
+        return None
+    return _column_number(match.group(1)), int(match.group(2))
+
+
+def _a1_bounds(cell_range) -> tuple[tuple[int, int], tuple[int, int]] | None:
+    match = _A1_RANGE.match(cell_range) if isinstance(cell_range, str) else None
+    if match is None:
+        return None
+    start = (_column_number(match.group(1)), int(match.group(2)))
+    end = (_column_number(match.group(3)), int(match.group(4))) if match.group(3) else start
+    if end[0] < start[0] or end[1] < start[1]:
+        return None
+    return start, end
+
+
+def parse_a1_range(cell_range: str) -> tuple[tuple[int, int], tuple[int, int]]:
+    """Parse an A1 cell (``"C14"``) or rectangular range (``"C14:F18"``).
+
+    Returns 1-based ``((start_col, start_row), (end_col, end_row))``. Columns are ``A`` to
+    ``ZZZ`` and rows 1 to 9,999,999; a reversed range or row 0 is refused with
+    ``invalid_selector``.
+    """
+    bounds = _a1_bounds(cell_range)
+    if bounds is None:
+        raise RefusalError([Issue("/range", reasons.INVALID_SELECTOR,
+                                  "range must be an A1 cell or a rectangular A1 range with end >= start")])
+    return bounds
+
+
+def _name_ok(value) -> bool:
+    """A sheet or block name: 1 to 255 characters, none a control (Cc), format (Cf) or surrogate (Cs) character."""
+    return (
+        isinstance(value, str)
+        and value != ""
+        and len(value) <= MAX_NAME_CHARS
+        and not any(unicodedata.category(ch) in ("Cc", "Cf", "Cs") for ch in value)
+    )
+
+
+def _quote_issues(quote, pointer: str) -> list[Issue]:
+    if not isinstance(quote, Mapping) or is_marker(quote) or set(quote) != _QUOTE_KEYS:
+        return [Issue(pointer, reasons.INVALID_SELECTOR, "quote must hold exactly 'exact', 'prefix' and 'suffix'")]
+    found = []
+    if not isinstance(quote["exact"], str) or quote["exact"] == "":
+        found.append(Issue(pointer + "/exact", reasons.INVALID_SELECTOR, "exact must be a non-empty string"))
+    elif _has_surrogate(quote["exact"]):
+        found.append(Issue(pointer + "/exact", reasons.INVALID_SELECTOR, "exact contains an unpaired surrogate"))
+    for name in ("prefix", "suffix"):
+        if not isinstance(quote[name], str):
+            found.append(Issue(f"{pointer}/{name}", reasons.INVALID_SELECTOR, f"{name} must be a string"))
+        elif _has_surrogate(quote[name]):
+            found.append(Issue(f"{pointer}/{name}", reasons.INVALID_SELECTOR, f"{name} contains an unpaired surrogate"))
+    return found
+
+
+def table_cell_issues(selection) -> list[Issue]:
+    """Every shape problem of a ``table_cell`` selection (pointers relative to the selection)."""
+    if not isinstance(selection, Mapping) or is_marker(selection) or selection.get("kind") != "table_cell":
+        return [Issue("", reasons.INVALID_SELECTOR, "selection must be a mapping with kind 'table_cell'")]
+    keys = set(selection)
+    found = [Issue(f"/{k}", reasons.INVALID_SELECTOR, "unrecognized member") for k in sorted(keys - _TABLE_CELL_REQUIRED - _TABLE_CELL_OPTIONAL)]
+    found += [Issue(f"/{k}", reasons.INVALID_SELECTOR, "required member is absent") for k in sorted(_TABLE_CELL_REQUIRED - keys)]
+    if "sheet" in keys and not _name_ok(selection["sheet"]):
+        found.append(Issue("/sheet", reasons.INVALID_SELECTOR, "sheet must be a non-empty string of at most 255 characters without control, format or surrogate characters"))
+    if "range" in keys and _a1_bounds(selection["range"]) is None:
+        found.append(Issue("/range", reasons.INVALID_SELECTOR, "range must be an A1 cell or a rectangular A1 range with end >= start"))
+    if "header" in keys and (
+        not isinstance(selection["header"], str) or selection["header"] == "" or _has_surrogate(selection["header"])
+    ):
+        found.append(Issue("/header", reasons.INVALID_SELECTOR, "header must be a non-empty string without unpaired surrogates when present"))
+    if "formula_sha256" in keys and (
+        not isinstance(selection["formula_sha256"], str) or DIGEST_PATTERN.match(selection["formula_sha256"]) is None
+    ):
+        found.append(Issue("/formula_sha256", reasons.INVALID_SELECTOR, "formula_sha256 must be 'sha256:' and 64 lowercase hex digits"))
+    return found
+
+
+def document_span_issues(selection) -> list[Issue]:
+    """Every shape problem of a ``document_span`` selection (pointers relative to the selection)."""
+    if not isinstance(selection, Mapping) or is_marker(selection) or selection.get("kind") != "document_span":
+        return [Issue("", reasons.INVALID_SELECTOR, "selection must be a mapping with kind 'document_span'")]
+    keys = set(selection)
+    found = [Issue(f"/{k}", reasons.INVALID_SELECTOR, "unrecognized member") for k in sorted(keys - _DOCUMENT_SPAN_REQUIRED - _DOCUMENT_SPAN_OPTIONAL)]
+    found += [Issue(f"/{k}", reasons.INVALID_SELECTOR, "required member is absent") for k in sorted(_DOCUMENT_SPAN_REQUIRED - keys)]
+    if "locator_kind" in keys and selection["locator_kind"] not in DOCUMENT_LOCATOR_KINDS:
+        found.append(Issue("/locator_kind", reasons.INVALID_SELECTOR, f"locator_kind must be one of {', '.join(DOCUMENT_LOCATOR_KINDS)}"))
+    if "block_id" in keys and not _name_ok(selection["block_id"]):
+        found.append(Issue("/block_id", reasons.INVALID_SELECTOR, "block_id must be a non-empty string of at most 255 characters without control, format or surrogate characters"))
+    if "index" in keys:
+        index = selection["index"]
+        if isinstance(index, bool) or not isinstance(index, int) or not 1 <= index <= MAX_SAFE_INTEGER:
+            found.append(Issue("/index", reasons.INVALID_SELECTOR, "index must be an integer from 1 to 2**53 - 1 when present"))
+    if "quote" in keys:
+        found += _quote_issues(selection["quote"], "/quote")
+    return found
+
+
+def table_cell_selector(
+    sheet: str,
+    cell_range: str,
+    *,
+    header: str | None = None,
+    formula_sha256: str | None = None,
+) -> dict:
+    """Build an ``org.comuvia.dependencies/v3`` ``table_cell`` selection.
+
+    Optional members are omitted when ``None``. Refuses an invalid shape with
+    ``RefusalError`` (``invalid_selector``) naming each problem.
+    """
+    selection: dict = {"kind": "table_cell", "sheet": sheet, "range": cell_range}
+    if header is not None:
+        selection["header"] = header
+    if formula_sha256 is not None:
+        selection["formula_sha256"] = formula_sha256
+    issues = table_cell_issues(selection)
+    if issues:
+        raise RefusalError(issues)
+    return selection
+
+
+def document_span_selector(
+    locator_kind: str,
+    block_id: str,
+    *,
+    index: int | None = None,
+    quote: Mapping[str, str] | None = None,
+) -> dict:
+    """Build an ``org.comuvia.dependencies/v3`` ``document_span`` selection.
+
+    ``index`` (1-based page, slide, footnote or table number) is informational. ``quote``
+    holds exactly ``exact``, ``prefix`` and ``suffix``. Optional members are omitted when
+    ``None``. Refuses an invalid shape with ``RefusalError`` (``invalid_selector``).
+    """
+    selection: dict = {"kind": "document_span", "locator_kind": locator_kind, "block_id": block_id}
+    if index is not None:
+        selection["index"] = index
+    if quote is not None:
+        selection["quote"] = _plain_copy(quote) if isinstance(quote, Mapping) else quote
+    issues = document_span_issues(selection)
+    if issues:
+        raise RefusalError(issues)
+    return selection

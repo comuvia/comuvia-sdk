@@ -1,0 +1,276 @@
+{
+  "fixture": "citation-hygiene-and-selectors",
+  "status": "example_profile",
+  "note": "Expected results for org.comuvia.citation-hygiene/v1 and org.comuvia.dependencies/v3 (tutorial K). tools/check_fixtures.py reproduces every finding, impact status and probe.",
+  "content_identity": [
+    {
+      "record": {
+        "record_type": "artifact_descriptor",
+        "id": "card-calder-dredging-reserve",
+        "revision": 1,
+        "digest": "sha256:b0f3be638e18364999b162fdd7db55cb95ead897c78c7cda8a49780d7e69cda6"
+      },
+      "result": "match",
+      "byte_length": 60,
+      "digest": "sha256:9b3ab90a348a0998e60e082e5994a9a2426e33bbad7d14e1fb3152466af75eac"
+    },
+    {
+      "record": {
+        "record_type": "artifact_descriptor",
+        "id": "card-calder-margin",
+        "revision": 1,
+        "digest": "sha256:d95ac6a814119c17e7fb18e64de89c5cd138ec30784b0900da76020ced464ab2"
+      },
+      "result": "match",
+      "byte_length": 54,
+      "digest": "sha256:cb84374e9f129a088c82a7f6d855ff24dcca354a7d2857c819823aea7b912aaa"
+    },
+    {
+      "record": {
+        "record_type": "artifact_descriptor",
+        "id": "card-calder-volumes",
+        "revision": 1,
+        "digest": "sha256:32007db1239fc9111bc6389dbe2c118c8728df9901b18dce62955f12d635bd96"
+      },
+      "result": "match",
+      "byte_length": 199,
+      "digest": "sha256:198be5c8c19353bcc9cd5e4519bfc32eca0505dce5271ede0b5e059a31f152b0"
+    },
+    {
+      "record": {
+        "record_type": "artifact_descriptor",
+        "id": "memo-calder-advisory",
+        "revision": 1,
+        "digest": "sha256:af4cff3bb590374778f3bf716c1e25c6ca168136aef12db751ce0f37a425a730"
+      },
+      "result": "match",
+      "byte_length": 188,
+      "digest": "sha256:3ffe3f203fc72bc99ab24abe4d59bb9bae8bc0a4b10647be0ccc8708c55d4b67"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "src-calder-deck",
+        "revision": 1,
+        "digest": "sha256:3f458a0f41f8f85c8d363834411cbb60c477f14bda00772cf787cbd29d78cc85"
+      },
+      "result": "match",
+      "byte_length": 238,
+      "digest": "sha256:b87a347e6cd2a84ccbb032f4bbdfed674d8025944b86eb2d20f925b91dc1facb"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "src-calder-desk-post",
+        "revision": 1,
+        "digest": "sha256:2a6f1b1ce96ba3975272527aa1866d360494b689ab7ebe6d2366855d6013f4d0"
+      },
+      "result": "match",
+      "byte_length": 213,
+      "digest": "sha256:97ca877afadf70f010a9fd6770b53fcabb6581f34355cba6b3b5042f06c3fb7b"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "src-calder-filing",
+        "revision": 1,
+        "digest": "sha256:db726ec1de2a842007543ff31da469afdd8b64432868ad2823f890160ee3a711"
+      },
+      "result": "match",
+      "byte_length": 203,
+      "digest": "sha256:2fbe2a7bad3849ce8d0687229d7657cdd5cd43c77490c10022184408b38d763e"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "src-calder-model",
+        "revision": 1,
+        "digest": "sha256:078bb48755b8e8389bd28e733a0449a3c54d5b2b551cee35b6bf6b21125c89cc"
+      },
+      "result": "match",
+      "byte_length": 315,
+      "digest": "sha256:e29511b8e100bfc940e725c249c2ebea4793b97372c95cadf7e49b2ee844d20d"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "src-calder-model",
+        "revision": 2,
+        "digest": "sha256:1468238594d6309f36c6e4309e891f7cc15f84b2e1a6221def37066bf30a37c8"
+      },
+      "result": "match",
+      "byte_length": 315,
+      "digest": "sha256:56e7936ded5c0f1cb8c1abd87cfc0dcc83a46036b4a50978406c1fbb5b1ca2d6"
+    }
+  ],
+  "record_digests": {
+    "resource_snapshot/src-calder-filing/r1": "sha256:db726ec1de2a842007543ff31da469afdd8b64432868ad2823f890160ee3a711",
+    "resource_snapshot/src-calder-model/r1": "sha256:078bb48755b8e8389bd28e733a0449a3c54d5b2b551cee35b6bf6b21125c89cc",
+    "resource_snapshot/src-calder-model/r2": "sha256:1468238594d6309f36c6e4309e891f7cc15f84b2e1a6221def37066bf30a37c8",
+    "resource_snapshot/src-calder-deck/r1": "sha256:3f458a0f41f8f85c8d363834411cbb60c477f14bda00772cf787cbd29d78cc85",
+    "resource_snapshot/src-calder-desk-post/r1": "sha256:2a6f1b1ce96ba3975272527aa1866d360494b689ab7ebe6d2366855d6013f4d0",
+    "resource_snapshot/src-calder-news-article/r1": "sha256:1bbfa78e9c59f9d1734f1fe93039e5f00bc8c69a1282faf507d94ac0c392d4f3",
+    "source_assertion/asr-calder-revenue/r1": "sha256:55cc2da1e27f07fd92d9569ac2cb4d2a707b7db866abed09230b591dc465e3ca",
+    "source_assertion/asr-calder-desk-volumes/r1": "sha256:f56206d1828b915ea172f370bbd9986892744414504b343853e153a2528c64d0",
+    "artifact_descriptor/memo-calder-advisory/r1": "sha256:af4cff3bb590374778f3bf716c1e25c6ca168136aef12db751ce0f37a425a730",
+    "artifact_descriptor/card-calder-margin/r1": "sha256:d95ac6a814119c17e7fb18e64de89c5cd138ec30784b0900da76020ced464ab2",
+    "artifact_descriptor/card-calder-volumes/r1": "sha256:32007db1239fc9111bc6389dbe2c118c8728df9901b18dce62955f12d635bd96",
+    "artifact_descriptor/card-calder-dredging-reserve/r1": "sha256:b0f3be638e18364999b162fdd7db55cb95ead897c78c7cda8a49780d7e69cda6"
+  },
+  "citation_hygiene": {
+    "domain_tiers": {
+      "filings.example.org": "primary_official",
+      "posts.example.net": "unverified_ugc"
+    },
+    "findings": [
+      {
+        "record": "artifact_descriptor/card-calder-volumes/r1",
+        "pointer": "/extensions/org.comuvia.citation-hygiene~1v1/citations/0",
+        "code": "unverified_upstream",
+        "severity": "warning",
+        "canonical_url": ""
+      }
+    ],
+    "verify_bundle_ok": true,
+    "impact": {
+      "changed": "resource_snapshot/src-calder-model/r2",
+      "selection_status": {
+        "artifact_descriptor/card-calder-dredging-reserve/r1": {
+          "status": "affected",
+          "selection_status": "changed"
+        },
+        "artifact_descriptor/card-calder-margin/r1": {
+          "status": "affected",
+          "selection_status": "unchanged"
+        },
+        "artifact_descriptor/memo-calder-advisory/r1": {
+          "status": "affected",
+          "selection_status": "unchanged"
+        },
+        "resource_snapshot/src-calder-deck/r1": {
+          "status": "unaffected"
+        }
+      }
+    },
+    "probes": [
+      {
+        "name": "referral parameter on the filing locator",
+        "check": "hygiene",
+        "record": "resource_snapshot/src-calder-filing/r1",
+        "pointer": "/locator",
+        "value": "https://filings.example.org/calder/fy2026-annual-excerpt.txt?utm_source=chatgpt.com",
+        "expect": "llm_referral_leak"
+      },
+      {
+        "name": "chat-share link as the filing locator",
+        "check": "hygiene",
+        "record": "resource_snapshot/src-calder-filing/r1",
+        "pointer": "/locator",
+        "value": "https://chatgpt.com/share/synthetic-0001",
+        "expect": "chat_share_wrapper_url"
+      },
+      {
+        "name": "filing moved to a caller-declared unverified host",
+        "check": "hygiene",
+        "record": "resource_snapshot/src-calder-filing/r1",
+        "pointer": "/locator",
+        "value": "https://posts.example.net/calder/fy2026-filing-copy.txt",
+        "expect": "authority_tier_mismatch"
+      },
+      {
+        "name": "filing cited by its bare homepage",
+        "check": "hygiene",
+        "record": "resource_snapshot/src-calder-filing/r1",
+        "pointer": "/locator",
+        "value": "https://filings.example.org/",
+        "expect": "bare_homepage_citation"
+      },
+      {
+        "name": "memo cites the unretained article directly",
+        "check": "hygiene",
+        "record": "artifact_descriptor/memo-calder-advisory/r1",
+        "pointer": "/extensions/org.comuvia.citation-hygiene~1v1/citations/0",
+        "value": {
+          "pin": "@resource_snapshot/src-calder-news-article/r1"
+        },
+        "expect": "unretained_primary_claim"
+      },
+      {
+        "name": "two words of the slide quote altered",
+        "check": "hygiene",
+        "record": "artifact_descriptor/memo-calder-advisory/r1",
+        "pointer": "/extensions/org.comuvia.citation-hygiene~1v1/citations/2/selector/quote/exact",
+        "value": "operating margin fell to 18.2% in FY2026.",
+        "expect": "verbatim_quote_mismatch"
+      },
+      {
+        "name": "unknown member in the memo's profile",
+        "check": "hygiene",
+        "record": "artifact_descriptor/memo-calder-advisory/r1",
+        "pointer": "/extensions/org.comuvia.citation-hygiene~1v1/note",
+        "value": "not a profile member",
+        "expect": "invalid_citation_profile"
+      },
+      {
+        "name": "the volumes card stops disclosing the unanalysed upstream",
+        "check": "hygiene",
+        "record": "artifact_descriptor/card-calder-volumes/r1",
+        "pointer": "/extensions/org.comuvia.citation-hygiene~1v1/citations/0/upstream_disclosed",
+        "value": false,
+        "expect": "unverified_upstream"
+      },
+      {
+        "name": "the analyst statement is marked as an excerpt of the article",
+        "check": "hygiene",
+        "record": "source_assertion/asr-calder-desk-volumes/r1",
+        "pointer": "/extensions/org.comuvia.citation-hygiene~1v1/excerpt_of_upstream",
+        "value": true,
+        "expect": "upstream_excerpt_as_support"
+      },
+      {
+        "name": "table_cell range reversed",
+        "check": "dependencies",
+        "record": "artifact_descriptor/memo-calder-advisory/r1",
+        "pointer": "/extensions/org.comuvia.dependencies~1v3/depends_on/0/selection/range",
+        "value": "F14:C14",
+        "expect": "invalid_profile"
+      },
+      {
+        "name": "document_span index zero",
+        "check": "dependencies",
+        "record": "artifact_descriptor/memo-calder-advisory/r1",
+        "pointer": "/extensions/org.comuvia.dependencies~1v3/depends_on/1/selection/index",
+        "value": 0,
+        "expect": "invalid_profile"
+      },
+      {
+        "name": "table_cell formula pin names another formula",
+        "check": "impact",
+        "record": "artifact_descriptor/card-calder-margin/r1",
+        "pointer": "/extensions/org.comuvia.dependencies~1v3/depends_on/0/selection/formula_sha256",
+        "formula": "=C12/C11*100",
+        "expect": {
+          "artifact_descriptor/card-calder-margin/r1": "unscoped"
+        }
+      },
+      {
+        "name": "table_cell range widened to include the corrected cell",
+        "check": "impact",
+        "record": "artifact_descriptor/memo-calder-advisory/r1",
+        "pointer": "/extensions/org.comuvia.dependencies~1v3/depends_on/0/selection/range",
+        "value": "C14:F20",
+        "expect": {
+          "artifact_descriptor/memo-calder-advisory/r1": "changed"
+        }
+      },
+      {
+        "name": "document_span quote altered on the dependency edge",
+        "check": "hygiene",
+        "record": "artifact_descriptor/memo-calder-advisory/r1",
+        "pointer": "/extensions/org.comuvia.dependencies~1v3/depends_on/1/selection/quote/exact",
+        "value": "operating margin reached 19.2% in FY2026.",
+        "expect": "verbatim_quote_mismatch"
+      }
+    ]
+  }
+}

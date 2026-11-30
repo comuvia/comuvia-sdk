@@ -1,0 +1,42 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "src-calder-deck",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "presentation",
+  "locator": "https://decks.example.org/calder/fy2026-board-deck.json",
+  "captured_at": "2027-01-10T09:00:00Z",
+  "source_published_at": {
+    "date": "2027-01-08",
+    "precision": "day"
+  },
+  "source_version": "1",
+  "content": {
+    "media_type": "application/json",
+    "retained": true,
+    "byte_length": 238,
+    "digest": "sha256:b87a347e6cd2a84ccbb032f4bbdfed674d8025944b86eb2d20f925b91dc1facb"
+  },
+  "language": "en",
+  "captured_assets": [
+    "deck_blocks"
+  ],
+  "not_captured": [],
+  "extensions": {
+    "org.comuvia.dependencies/v3": {
+      "value_origin": "observed",
+      "meaning": {
+        "measure": "port_operating_results",
+        "unit": "mixed",
+        "period": "FY2026",
+        "geography": "Port Calder (fictional)"
+      },
+      "coverage": "complete",
+      "depends_on": []
+    }
+  },
+  "recorded_by": "fixture:synthetic-recorder",
+  "recorded_at": "2027-01-10T09:00:00Z"
+}

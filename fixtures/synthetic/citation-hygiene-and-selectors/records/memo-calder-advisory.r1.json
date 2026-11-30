@@ -1,0 +1,129 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "memo-calder-advisory",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "text/markdown; charset=utf-8",
+    "byte_length": 188,
+    "digest": "sha256:3ffe3f203fc72bc99ab24abe4d59bb9bae8bc0a4b10647be0ccc8708c55d4b67"
+  },
+  "content_schema": "advisory-memo/1",
+  "origin": {
+    "name": "Synthetic advisory desk (fictional)",
+    "locator": "https://example.org/synthetic/advisory-desk"
+  },
+  "published_at": {
+    "date": "2027-01-11",
+    "precision": "day"
+  },
+  "retrieved_at": "2027-01-11T09:00:00Z",
+  "units": [
+    "percent"
+  ],
+  "rights_reference": {
+    "unknown": "synthetic_fixture"
+  },
+  "access": "public",
+  "locator": "https://example.org/synthetic/port-calder/memo-calder-advisory",
+  "extensions": {
+    "org.comuvia.citation-hygiene/v1": {
+      "claim_criticality": "quantitative",
+      "citations": [
+        {
+          "pin": {
+            "record_type": "resource_snapshot",
+            "id": "src-calder-filing",
+            "revision": 1,
+            "digest": "sha256:db726ec1de2a842007543ff31da469afdd8b64432868ad2823f890160ee3a711"
+          },
+          "selector": {
+            "kind": "text_quote",
+            "exact": "Operating revenue grew 9 percent",
+            "prefix": "TEU in FY2026.\n",
+            "suffix": " while"
+          }
+        },
+        {
+          "pin": {
+            "record_type": "source_assertion",
+            "id": "asr-calder-revenue",
+            "revision": 1,
+            "digest": "sha256:55cc2da1e27f07fd92d9569ac2cb4d2a707b7db866abed09230b591dc465e3ca"
+          },
+          "claim_criticality": "institutional_factual"
+        },
+        {
+          "pin": {
+            "record_type": "resource_snapshot",
+            "id": "src-calder-deck",
+            "revision": 1,
+            "digest": "sha256:3f458a0f41f8f85c8d363834411cbb60c477f14bda00772cf787cbd29d78cc85"
+          },
+          "selector": {
+            "kind": "document_span",
+            "locator_kind": "slide",
+            "block_id": "slide-4-shape-2",
+            "index": 4,
+            "quote": {
+              "exact": "operating margin reached 18.2% in FY2026.",
+              "prefix": "Table 2 shows that ",
+              "suffix": " Volumes are discussed"
+            }
+          }
+        }
+      ]
+    },
+    "org.comuvia.dependencies/v3": {
+      "value_origin": "derived",
+      "meaning": {
+        "measure": "port_operating_results",
+        "unit": "percent",
+        "period": "FY2026",
+        "geography": "Port Calder (fictional)"
+      },
+      "coverage": "complete",
+      "depends_on": [
+        {
+          "role": "data_input",
+          "pin": {
+            "record_type": "resource_snapshot",
+            "id": "src-calder-model",
+            "revision": 1,
+            "digest": "sha256:078bb48755b8e8389bd28e733a0449a3c54d5b2b551cee35b6bf6b21125c89cc"
+          },
+          "selection": {
+            "kind": "table_cell",
+            "sheet": "P&L",
+            "range": "C14:F14",
+            "header": "Operating margin (%)"
+          }
+        },
+        {
+          "role": "data_input",
+          "pin": {
+            "record_type": "resource_snapshot",
+            "id": "src-calder-deck",
+            "revision": 1,
+            "digest": "sha256:3f458a0f41f8f85c8d363834411cbb60c477f14bda00772cf787cbd29d78cc85"
+          },
+          "selection": {
+            "kind": "document_span",
+            "locator_kind": "slide",
+            "block_id": "slide-4-shape-2",
+            "index": 4,
+            "quote": {
+              "exact": "operating margin reached 18.2% in FY2026.",
+              "prefix": "Table 2 shows that ",
+              "suffix": " Volumes are discussed"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "recorded_by": "fixture:synthetic-recorder",
+  "recorded_at": "2027-01-11T09:00:00Z"
+}

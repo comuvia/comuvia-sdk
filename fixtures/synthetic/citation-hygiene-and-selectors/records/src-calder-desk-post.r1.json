@@ -1,0 +1,30 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "src-calder-desk-post",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "blog_post",
+  "locator": "https://analyst.example.org/notes/2027-01-10-calder-volumes",
+  "captured_at": "2027-01-10T09:00:00Z",
+  "source_published_at": {
+    "date": "2027-01-10",
+    "precision": "day"
+  },
+  "source_version": "1",
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "retained": true,
+    "byte_length": 213,
+    "digest": "sha256:97ca877afadf70f010a9fd6770b53fcabb6581f34355cba6b3b5042f06c3fb7b"
+  },
+  "language": "en",
+  "captured_assets": [
+    "post_text"
+  ],
+  "not_captured": [],
+  "extensions": {},
+  "recorded_by": "fixture:synthetic-recorder",
+  "recorded_at": "2027-01-10T09:00:00Z"
+}

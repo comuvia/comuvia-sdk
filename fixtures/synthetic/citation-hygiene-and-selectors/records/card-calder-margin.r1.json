@@ -1,0 +1,62 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "card-calder-margin",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "application/json",
+    "byte_length": 54,
+    "digest": "sha256:cb84374e9f129a088c82a7f6d855ff24dcca354a7d2857c819823aea7b912aaa"
+  },
+  "content_schema": "summary-card/1",
+  "origin": {
+    "name": "Synthetic advisory desk (fictional)",
+    "locator": "https://example.org/synthetic/advisory-desk"
+  },
+  "published_at": {
+    "date": "2027-01-11",
+    "precision": "day"
+  },
+  "retrieved_at": "2027-01-11T09:00:00Z",
+  "units": [
+    "percent"
+  ],
+  "rights_reference": {
+    "unknown": "synthetic_fixture"
+  },
+  "access": "public",
+  "locator": "https://example.org/synthetic/port-calder/card-calder-margin",
+  "extensions": {
+    "org.comuvia.dependencies/v3": {
+      "value_origin": "derived",
+      "meaning": {
+        "measure": "port_operating_results",
+        "unit": "percent",
+        "period": "FY2026",
+        "geography": "Port Calder (fictional)"
+      },
+      "coverage": "complete",
+      "depends_on": [
+        {
+          "role": "data_input",
+          "pin": {
+            "record_type": "resource_snapshot",
+            "id": "src-calder-model",
+            "revision": 1,
+            "digest": "sha256:078bb48755b8e8389bd28e733a0449a3c54d5b2b551cee35b6bf6b21125c89cc"
+          },
+          "selection": {
+            "kind": "table_cell",
+            "sheet": "P&L",
+            "range": "C14",
+            "formula_sha256": "sha256:60facbca24e74a9071083aadcf78155a28aeba93d097a8aa87fc4031c3050de8"
+          }
+        }
+      ]
+    }
+  },
+  "recorded_by": "fixture:synthetic-recorder",
+  "recorded_at": "2027-01-11T09:00:00Z"
+}

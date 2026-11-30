@@ -1,4 +1,4 @@
-"""Declared dependencies and correction impact: ``org.comuvia.dependencies/v1`` and ``v2``.
+"""Declared dependencies and correction impact: ``org.comuvia.dependencies/v1``, ``v2`` and ``v3``.
 
 Uses only the ``comuvia/0.1`` schemas and the Python standard library; performs no I/O.
 
@@ -8,6 +8,10 @@ Uses only the ``comuvia/0.1`` schemas and the Python standard library; performs 
   descriptors (``json_pointer``, ``text_quote``, ``byte_range``, ``line_range``) so
   ``impact(..., contents=...)`` can report ``selection_status`` (``"unchanged"``,
   ``"changed"`` or ``"unscoped"``) on affected dependents when a container is revised.
+- ``v3`` (``org.comuvia.dependencies/v3``): identical envelope; ``selection`` may also be a
+  ``table_cell`` (sheet plus A1 cell or range, over canonical tabular JSON or CSV) or a
+  ``document_span`` (a block of a canonical block-map JSON, or a quote in UTF-8 text). The
+  two new kinds are refused under ``v2``.
 
 A declared dependency does not prove causation, completeness or correctness, and a digest
 proves byte and record identity, not truth.
@@ -15,7 +19,9 @@ proves byte and record identity, not truth.
 
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
@@ -32,11 +38,13 @@ from ..identity import (
     verify,
 )
 from ..issues import Issue
+from ..selectors import DOCUMENT_LOCATOR_KINDS, _a1_bounds, a1_cell, document_span_issues, table_cell_issues
 from ..validation import validate
 
 NAMESPACE = "org.comuvia.dependencies/v1"
 NAMESPACE_V2 = "org.comuvia.dependencies/v2"
-SUPPORTED_NAMESPACES = (NAMESPACE, NAMESPACE_V2)
+NAMESPACE_V3 = "org.comuvia.dependencies/v3"
+SUPPORTED_NAMESPACES = (NAMESPACE, NAMESPACE_V2, NAMESPACE_V3)
 _PROFILE_KEY = re.compile(r"^org\.comuvia\.dependencies/v([0-9]+)\Z")
 _BAD_TILDE_ESCAPE = re.compile(r"~(?![01])")
 _ARRAY_INDEX = re.compile(r"(?:0|[1-9][0-9]*)\Z")
@@ -49,6 +57,8 @@ COVERAGES = ("complete", "partial", "unknown")
 ROLES = ("data_input", "method", "assumption")
 PROFILED_TYPES = ("resource_snapshot", "artifact_descriptor")
 SELECTION_KINDS = ("json_pointer", "text_quote", "byte_range", "line_range")
+SELECTION_KINDS_V3 = SELECTION_KINDS + ("table_cell", "document_span")
+TABULAR_CSV_SHEETS = ("csv", "default")
 MAX_RECORDS = 10_000
 MAX_EDGES = 64
 LIMITATIONS = (
@@ -111,7 +121,7 @@ def profile_namespace(body: Mapping) -> str | None:
 
 
 def profile_of(body: Mapping):
-    """The v1 or v2 profile object, or ``None`` when the record is not profiled."""
+    """The v1, v2 or v3 profile object, or ``None`` when the record is not profiled."""
     extensions = body.get("extensions")
     if isinstance(extensions, Mapping):
         for ns in SUPPORTED_NAMESPACES:
@@ -166,13 +176,19 @@ def _is_structured_selection(value) -> bool:
     if kind == "line_range":
         start, end = value.get("start"), value.get("end")
         return set(value) == {"kind", "start", "end"} and _is_int(start) and _is_int(end) and 1 <= start <= end
+    if kind == "table_cell":
+        return not table_cell_issues(value)
+    if kind == "document_span":
+        return not document_span_issues(value)
     return False
 
 
 def _valid_selection(value, namespace: str) -> bool:
     if _is_text_or_marker(value):
         return True
-    if namespace == NAMESPACE_V2 and _is_structured_selection(value):
+    if namespace == NAMESPACE_V2 and _is_structured_selection(value) and value["kind"] in SELECTION_KINDS:
+        return True
+    if namespace == NAMESPACE_V3 and _is_structured_selection(value):
         return True
     return False
 
@@ -431,8 +447,127 @@ def _closure(start, graph: dict) -> set:
     return seen
 
 
+def _column_letters(number: int) -> str:
+    letters = ""
+    while number:
+        number, rem = divmod(number - 1, 26)
+        letters = chr(ord("A") + rem) + letters
+    return letters
+
+
+def _json_object(raw: bytes):
+    """The payload as a JSON object, or ``None`` when it is not one (strict parsing)."""
+    try:
+        doc = parse_json(raw)
+    except Exception:
+        return None
+    return doc if isinstance(doc, Mapping) else None
+
+
+def _unique_anchor(text: str, quote: Mapping) -> bool:
+    anchored = quote["prefix"] + quote["exact"] + quote["suffix"]
+    first = text.find(anchored)
+    return first != -1 and text.find(anchored, first + 1) == -1
+
+
+def _digest_of(value) -> str | None:
+    try:
+        return "sha256:" + hashlib.sha256(canonicalize(value)).hexdigest()
+    except Exception:
+        return None
+
+
+def _grid_cells(rows, start: tuple[int, int], end: tuple[int, int]) -> list | None:
+    """Present cells of a row-major grid inside the rectangle; ``A1`` is ``rows[0][0]``.
+
+    As strict as the ``cells`` form, which refuses any key that is not an A1 cell: a grid
+    with any row that is not a list is ``None``, even outside the rectangle. Only cells
+    present in the payload are visited, so the work is bounded by the payload, not the range.
+    """
+    if not all(isinstance(row, list) for row in rows):
+        return None
+    (c0, r0), (c1, r1) = start, end
+    present = []
+    for r_index in range(r0 - 1, min(r1, len(rows))):
+        row = rows[r_index]
+        for c_index in range(c0 - 1, min(c1, len(row))):
+            present.append((r_index + 1, c_index + 1, row[c_index]))
+    return present
+
+
+def _table_cell_slice(selection: Mapping, raw: bytes, text: str) -> str | None:
+    """A1 item 3: the sorted ``[A1 coordinate, cell]`` pairs present inside the rectangle."""
+    bounds = _a1_bounds(selection["range"])
+    if bounds is None:
+        return None
+    (c0, r0), (c1, r1) = bounds
+    doc = _json_object(raw)
+    if doc is not None:
+        sheets = doc.get("sheets")
+        if not isinstance(sheets, Mapping) or selection["sheet"] not in sheets:
+            return None
+        sheet = sheets[selection["sheet"]]
+        if isinstance(sheet, Mapping):
+            cells = sheet.get("cells")
+            if not isinstance(cells, Mapping):
+                return None
+            present = []
+            for coordinate, cell in cells.items():
+                position = a1_cell(coordinate)
+                if position is None:
+                    return None
+                col, row = position
+                if c0 <= col <= c1 and r0 <= row <= r1:
+                    present.append((row, col, cell))
+        elif isinstance(sheet, list):
+            present = _grid_cells(sheet, (c0, r0), (c1, r1))
+        else:
+            return None
+    elif selection["sheet"] in TABULAR_CSV_SHEETS:
+        if text.startswith("\ufeff"):  # one leading U+FEFF (A1 item 3)
+            text = text[1:]
+        try:
+            rows = list(csv.reader(io.StringIO(text, newline="")))
+        except csv.Error:
+            return None
+        present = _grid_cells(rows, (c0, r0), (c1, r1))
+    else:
+        return None
+    if present is None:
+        return None
+    pin = selection.get("formula_sha256")
+    if pin is not None:
+        for _row, _col, cell in present:
+            if isinstance(cell, Mapping) and "formula" in cell:
+                formula = cell["formula"]
+                if not isinstance(formula, str) or "sha256:" + hashlib.sha256(formula.encode("utf-8")).hexdigest() != pin:
+                    return None
+    ordered = sorted(present, key=lambda item: (item[0], item[1]))
+    return _digest_of([[f"{_column_letters(col)}{row}", cell] for row, col, cell in ordered])
+
+
+def _document_span_slice(selection: Mapping, body: Mapping, data: bytes, raw: bytes) -> str | None:
+    """A1 item 3: a canonical block (or its anchored quote), or a quote in plain UTF-8 text."""
+    quote = selection.get("quote")
+    doc = _json_object(raw)
+    if doc is not None:
+        blocks = doc.get("blocks")
+        if not isinstance(blocks, Mapping) or selection["block_id"] not in blocks:
+            return None
+        block = blocks[selection["block_id"]]
+        if quote is None:
+            return _digest_of(block)
+        block_text = block.get("text") if isinstance(block, Mapping) else None
+        if not isinstance(block_text, str) or not _unique_anchor(block_text, quote):
+            return None
+        return _digest_of(quote["exact"])
+    if quote is None:
+        return None
+    return _extract_slice_digest({"kind": "text_quote", **quote}, body, data)
+
+
 def _extract_slice_digest(selection: Mapping, body: Mapping, data: bytes | None) -> str | None:
-    """Extract and hash the slice named by a structured v2 ``selection``, or ``None`` if unavailable/invalid."""
+    """Extract and hash the slice named by a structured ``selection``, or ``None`` if unavailable/invalid."""
     if data is None or verify(body, content=data).content_identity != "match":
         return None
     raw = bytes(data)
@@ -476,6 +611,10 @@ def _extract_slice_digest(selection: Mapping, body: Mapping, data: bytes | None)
                 else:
                     return None
         return "sha256:" + hashlib.sha256(canonicalize(cur)).hexdigest()
+    if kind == "table_cell":
+        return _table_cell_slice(selection, raw, text)
+    if kind == "document_span":
+        return _document_span_slice(selection, body, data, raw)
     return None
 
 
@@ -567,8 +706,9 @@ def impact(records: Iterable[Mapping], changed: Mapping, *, contents: Mapping | 
 
     For pure ``v1`` bundles called without ``contents``, the returned dictionary matches
     Tutorial D's ``org.comuvia.dependencies/v1`` report byte-for-byte. When ``contents`` is
-    provided or any record uses ``org.comuvia.dependencies/v2``, each ``affected`` entry
-    also carries ``selection_status`` (``"unchanged"``, ``"changed"`` or ``"unscoped"``).
+    provided or any record uses ``org.comuvia.dependencies/v2`` or ``v3``, each ``affected``
+    entry also carries ``selection_status`` (``"unchanged"``, ``"changed"`` or ``"unscoped"``).
+    ``profile`` names the highest profile version present (``v3``, then ``v2``, then ``v1``).
     """
     bodies, index = _index(records)
     changed_key = key_of(changed)
@@ -589,7 +729,11 @@ def impact(records: Iterable[Mapping], changed: Mapping, *, contents: Mapping | 
         isinstance(b.get("extensions"), Mapping) and NAMESPACE_V2 in b["extensions"]
         for b in bodies
     )
-    emit_selection_status = uses_v2 or contents is not None
+    uses_v3 = any(
+        isinstance(b.get("extensions"), Mapping) and NAMESPACE_V3 in b["extensions"]
+        for b in bodies
+    )
+    emit_selection_status = uses_v2 or uses_v3 or contents is not None
 
     same = (changed_key[0], changed_key[1])
     superseded = {k for k in index if (k[0], k[1]) == same and k[2] < changed_key[2]}
@@ -680,7 +824,7 @@ def impact(records: Iterable[Mapping], changed: Mapping, *, contents: Mapping | 
         ),
     }
     return {
-        "profile": NAMESPACE_V2 if uses_v2 else NAMESPACE,
+        "profile": NAMESPACE_V3 if uses_v3 else NAMESPACE_V2 if uses_v2 else NAMESPACE,
         "changed": {**_ref(changed_key), "digest": record_digest(changed)},
         "superseded": [_ref(k) for k in sorted(superseded)],
         "change": change,

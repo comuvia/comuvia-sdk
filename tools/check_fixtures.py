@@ -8,19 +8,25 @@ Standard library plus the in-tree comuvia source; Python 3.11+. It checks:
   content digest and byte length, one to one;
 - a record file is named ``<id>.json``, or ``<id>.r<revision>.json`` when a fixture holds
   several revisions;
-- every ``sha256:`` value in a record or expected.json is a real content digest or the record
-  digest of a fixture record (no placeholders);
+- every ``sha256:`` value in a record or expected.json is a real content digest, the record
+  digest of a fixture record, or the digest of a formula stored in a retained tabular JSON
+  source (a ``table_cell`` ``formula_sha256`` pin); no placeholders;
 - JSON files have no duplicate members, no NaN/Infinity and no BOM;
 - every record passes ``comuvia.validate``;
 - references resolve within the fixture and carry the target's record digest;
 - text selectors (quote, prefix, suffix, code-point position) match the decoded source;
 - every record is ``comuvia/0.1`` with ``data_origin: "synthetic"``;
 - Git stores source and artifact files unconverted (``text`` and ``eol`` unset), when run in a
-  Git checkout.
+  Git checkout;
+- for a fixture whose expected.json has a ``citation_hygiene`` block: the citation-hygiene
+  findings, ``verify_bundle`` result and dependency impact statuses, and every single-mutation
+  probe (each changes one value, repins the records that cite it, and must produce exactly the
+  expected issue code or impact status).
 """
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -33,7 +39,9 @@ REPO = Path(__file__).resolve().parents[1]
 FIXTURES = REPO / "fixtures" / "synthetic"
 sys.path.insert(0, str(REPO / "packages" / "comuvia" / "src"))
 
-from comuvia import record_digest, validate  # noqa: E402
+from comuvia import record_digest, reference_to, validate, verify_bundle  # noqa: E402
+from comuvia.profiles import citation_hygiene, dependencies  # noqa: E402
+
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 
 
@@ -92,11 +100,22 @@ def check_fixture(directory: Path) -> list[str]:
         records[ref_key(body)] = body
     expected = strict_load(directory / "expected.json")
     record_digests = {record_digest(b): k for k, b in records.items()}
+    formulas = set()
+    for path in sources.values():
+        try:
+            sheets = json.loads(path.read_bytes().decode("utf-8")).get("sheets", {})
+        except (ValueError, AttributeError):
+            continue
+        for sheet in sheets.values() if isinstance(sheets, dict) else []:
+            cells = sheet.get("cells", {}) if isinstance(sheet, dict) else {}
+            for cell in cells.values():
+                if isinstance(cell, dict) and isinstance(cell.get("formula"), str):
+                    formulas.add("sha256:" + hashlib.sha256(cell["formula"].encode("utf-8")).hexdigest())
 
     for owner, value in [*((k[1], v) for k, v in records.items()), ("expected.json", expected)]:
         for text in walk_strings(value):
-            if text.startswith("sha256:") and text not in sources and text not in artifacts and text not in record_digests:
-                errors.append(f"{owner}: digest {text} is neither a source or artifact content digest nor a fixture record digest")
+            if text.startswith("sha256:") and not (text in sources or text in artifacts or text in record_digests or text in formulas):
+                errors.append(f"{owner}: digest {text} is neither a source or artifact content digest, a fixture record digest nor a stored formula's digest")
 
     snapshots = {}
     for body in records.values():
@@ -147,6 +166,13 @@ def check_fixture(directory: Path) -> list[str]:
         if snapshot is None or snapshot["content"]["digest"] != entry["digest"]:
             errors.append(f"expected.json: content identity entry for {entry['record']['id']}")
 
+    if "citation_hygiene" in expected:
+        contents = dict(snapshots)
+        for body in records.values():
+            if body["record_type"] == "artifact_descriptor" and body["content"]["digest"] in artifacts:
+                contents[ref_key(body)] = artifacts[body["content"]["digest"]].read_bytes()
+        errors += check_hygiene_block(records, contents, expected)
+
     if shutil.which("git") and (REPO / ".git").exists():
         paths = [str(p.relative_to(REPO)) for p in [*sources.values(), *artifacts.values()]]
         attrs = subprocess.run(
@@ -156,6 +182,122 @@ def check_fixture(directory: Path) -> list[str]:
         for line in attrs:
             if not line.endswith(": unset"):
                 errors.append(f"git attribute not unset: {line}")
+    return errors
+
+
+def label(key: tuple) -> str:
+    return f"{key[0]}/{key[1]}/r{key[2]}"
+
+
+def hygiene_rows(records: list, contents: dict, tiers: dict) -> list[dict]:
+    return [
+        {"record": f.record, "pointer": f.pointer, "code": f.code, "severity": f.severity, "canonical_url": f.canonical_url}
+        for f in citation_hygiene.check_citation_hygiene(records, contents=contents, domain_tiers=tiers)
+    ]
+
+
+def impact_statuses(records: list, changed: str, contents: dict) -> dict:
+    target = next(b for b in records if label(ref_key(b)) == changed)
+    report = dependencies.impact(records, target, contents=contents)
+    return {
+        label(ref_key(r["record"])): {k: r[k] for k in ("status", "selection_status") if k in r}
+        for r in report["records"]
+    }
+
+
+def unescape(token: str) -> str:
+    return token.replace("~1", "/").replace("~0", "~")
+
+
+def mutate(records: dict, probe: dict) -> list:
+    """The records after ``probe``: one value set at a JSON Pointer, then every reference repinned."""
+    by_label = {label(k): k for k in records}
+    bodies = {k: copy.deepcopy(b) for k, b in records.items()}
+
+    def resolve(value):
+        if isinstance(value, str) and value.startswith("@"):
+            return reference_to(bodies[by_label[value[1:]]])
+        if isinstance(value, dict):
+            return {k: resolve(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [resolve(v) for v in value]
+        return value
+
+    key = by_label[probe["record"]]
+    if "formula" in probe:
+        value = "sha256:" + hashlib.sha256(probe["formula"].encode("utf-8")).hexdigest()
+    else:
+        value = resolve(probe["value"])
+    tokens = [unescape(t) for t in probe["pointer"].split("/")[1:]]
+    parent = bodies[key]
+    for token in tokens[:-1]:
+        parent = parent[int(token)] if isinstance(parent, list) else parent[token]
+    if isinstance(parent, list):
+        parent[int(tokens[-1])] = value
+    else:
+        parent[tokens[-1]] = value
+
+    def replace(node, old, new):
+        if node == old:
+            return new, True
+        if isinstance(node, dict):
+            pairs = [(k, *replace(v, old, new)) for k, v in node.items()]
+            return {k: v for k, v, _ in pairs}, any(c for _, _, c in pairs)
+        if isinstance(node, list):
+            items = [replace(v, old, new) for v in node]
+            return [v for v, _ in items], any(c for _, c in items)
+        return node, False
+
+    queue = [key]
+    while queue:
+        moved = queue.pop(0)
+        old, new = reference_to(records[moved]), reference_to(bodies[moved])
+        if old == new:
+            continue
+        for other in bodies:
+            if other == moved:
+                continue
+            before = reference_to(bodies[other])
+            bodies[other], changed = replace(bodies[other], old, new)
+            if changed and reference_to(bodies[other]) != before:
+                queue.append(other)
+    return list(bodies.values())
+
+
+def check_hygiene_block(records: dict, contents: dict, expected: dict) -> list[str]:
+    errors: list[str] = []
+    block = expected["citation_hygiene"]
+    tiers = block["domain_tiers"]
+    bodies = list(records.values())
+    for name, digest in expected.get("record_digests", {}).items():
+        body = next((b for k, b in records.items() if label(k) == name), None)
+        if body is None or record_digest(body) != digest:
+            errors.append(f"expected.json: record digest of {name}")
+    baseline = hygiene_rows(bodies, contents, tiers)
+    if baseline != block["findings"]:
+        errors.append(f"citation hygiene findings differ: {baseline}")
+    report = verify_bundle(bodies, contents=contents, domain_tiers=tiers)
+    if report.ok != block["verify_bundle_ok"] or not report.hygiene_checked:
+        errors.append(f"verify_bundle: ok={report.ok} hygiene_checked={report.hygiene_checked} {report.issues}")
+    statuses = impact_statuses(bodies, block["impact"]["changed"], contents)
+    if statuses != block["impact"]["selection_status"]:
+        errors.append(f"impact statuses differ: {statuses}")
+    seen = {tuple(row.values()) for row in baseline}
+    for probe in block["probes"]:
+        mutated = mutate(records, probe)
+        if probe["check"] == "hygiene":
+            new = [r for r in hygiene_rows(mutated, contents, tiers) if tuple(r.values()) not in seen]
+            got = {r["code"] for r in new}
+            ok = got == {probe["expect"]}
+        elif probe["check"] == "dependencies":
+            got = {i.code for i in dependencies.check_bundle(mutated, contents)}
+            ok = got == {probe["expect"]}
+        else:
+            found = impact_statuses(mutated, block["impact"]["changed"], contents)
+            got = {k: found.get(k, {}).get("selection_status") for k in probe["expect"]}
+            ok = got == probe["expect"]
+        if not ok:
+            errors.append(f"probe '{probe['name']}': expected {probe['expect']}, got {got}")
     return errors
 
 

@@ -1,0 +1,77 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "source_assertion",
+  "id": "asr-calder-desk-volumes",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource": {
+    "record_type": "resource_snapshot",
+    "id": "src-calder-desk-post",
+    "revision": 1,
+    "digest": "sha256:2a6f1b1ce96ba3975272527aa1866d360494b689ab7ebe6d2366855d6013f4d0"
+  },
+  "quote": {
+    "exact": "Port Calder volumes rose 6 percent in FY2026",
+    "verbatim": true,
+    "language": "en",
+    "translation": null
+  },
+  "selector": {
+    "text_quote": {
+      "exact": "Port Calder volumes rose 6 percent in FY2026",
+      "prefix": "2027/01/calder-volumes reports, ",
+      "suffix": ".\nMy view: the yard expansion ex"
+    },
+    "text_position": {
+      "start": 118,
+      "end": 162
+    },
+    "media_time": {
+      "unknown": "not_applicable",
+      "note": "text resource: it has no timeline"
+    }
+  },
+  "attributed_to": {
+    "name": "Calder Desk (fictional analyst)",
+    "basis": "byline"
+  },
+  "assertion_kind": "factual_claim",
+  "stated_probability": null,
+  "extensions": {
+    "org.comuvia.citation-hygiene/v1": {
+      "claim_criticality": "quantitative",
+      "cites": [
+        {
+          "selector": {
+            "exact": "https://news.example.net/2027/01/calder-volumes",
+            "prefix": "As ",
+            "suffix": " reports"
+          },
+          "source": {
+            "record_type": "resource_snapshot",
+            "id": "src-calder-news-article",
+            "revision": 1,
+            "digest": "sha256:1bbfa78e9c59f9d1734f1fe93039e5f00bc8c69a1282faf507d94ac0c392d4f3"
+          },
+          "identification": {
+            "method": "link_in_source",
+            "confidence": "exact",
+            "performed_at": "2027-01-10T10:30:00Z",
+            "performed_by": "citation_linker"
+          },
+          "analysis": {
+            "status": "not_analysed",
+            "reason": "terms_restrict_automated_use",
+            "terms": {
+              "locator": "https://news.example.net/terms",
+              "read_at": "2027-01-10T10:20:00Z"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "recorded_by": "fixture:synthetic-recorder",
+  "recorded_at": "2027-01-10T10:00:00Z"
+}

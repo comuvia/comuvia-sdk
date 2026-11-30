@@ -75,6 +75,17 @@ MISSING_CONTENT = "missing_content"
 EMBEDDED_REFERENCE_FAILED = "embedded_reference_failed"
 EXPECTATION_FAILED = "expectation_failed"
 
+# Citation hygiene (``org.comuvia.citation-hygiene/v1``, emitted by comuvia.profiles.citation_hygiene).
+LLM_REFERRAL_LEAK = "llm_referral_leak"
+CHAT_SHARE_WRAPPER_URL = "chat_share_wrapper_url"
+AUTHORITY_TIER_MISMATCH = "authority_tier_mismatch"
+BARE_HOMEPAGE_CITATION = "bare_homepage_citation"
+UNRETAINED_PRIMARY_CLAIM = "unretained_primary_claim"
+VERBATIM_QUOTE_MISMATCH = "verbatim_quote_mismatch"
+INVALID_CITATION_PROFILE = "invalid_citation_profile"
+UNVERIFIED_UPSTREAM = "unverified_upstream"
+UPSTREAM_EXCERPT_AS_SUPPORT = "upstream_excerpt_as_support"
+
 # Record store: append refusals and writer lock.
 NOT_A_STORE = "not_a_store"
 STORE_EXISTS = "store_exists"
@@ -170,3 +181,8 @@ PROFILE_CODES = frozenset({
 })
 BUNDLE_CODES = frozenset({MISSING_CONTENT, EMBEDDED_REFERENCE_FAILED, EXPECTATION_FAILED})
 REPRODUCTION_CODES = frozenset({EVALUATION_INPUT_NOT_FOUND, RULE_NOT_FOUND})
+HYGIENE_CODES = frozenset({
+    LLM_REFERRAL_LEAK, CHAT_SHARE_WRAPPER_URL, AUTHORITY_TIER_MISMATCH, BARE_HOMEPAGE_CITATION,
+    UNRETAINED_PRIMARY_CLAIM, VERBATIM_QUOTE_MISMATCH, INVALID_CITATION_PROFILE, UNVERIFIED_UPSTREAM,
+    UPSTREAM_EXCERPT_AS_SUPPORT,
+})

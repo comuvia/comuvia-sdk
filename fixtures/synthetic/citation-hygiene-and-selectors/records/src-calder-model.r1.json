@@ -1,0 +1,42 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "src-calder-model",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "dataset",
+  "locator": "https://models.example.org/calder/margin-model.json",
+  "captured_at": "2027-01-10T09:00:00Z",
+  "source_published_at": {
+    "date": "2027-01-08",
+    "precision": "day"
+  },
+  "source_version": "1",
+  "content": {
+    "media_type": "application/json",
+    "retained": true,
+    "byte_length": 315,
+    "digest": "sha256:e29511b8e100bfc940e725c249c2ebea4793b97372c95cadf7e49b2ee844d20d"
+  },
+  "language": "en",
+  "captured_assets": [
+    "model_json"
+  ],
+  "not_captured": [],
+  "extensions": {
+    "org.comuvia.dependencies/v3": {
+      "value_origin": "observed",
+      "meaning": {
+        "measure": "port_operating_results",
+        "unit": "mixed",
+        "period": "FY2026",
+        "geography": "Port Calder (fictional)"
+      },
+      "coverage": "complete",
+      "depends_on": []
+    }
+  },
+  "recorded_by": "fixture:synthetic-recorder",
+  "recorded_at": "2027-01-10T09:00:00Z"
+}

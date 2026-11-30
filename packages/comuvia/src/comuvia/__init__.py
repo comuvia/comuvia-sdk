@@ -8,8 +8,10 @@ content and record digests, runtime wheel identity (``runtime_identity``), ident
 selector verification plus deterministic quote locating and audiovisual ``media_time``
 checks (``locate_quote``, ``check_selector``), detached OpenTimestamps proof parsing
 (``comuvia.ots``, never verified against a block chain), validated application profiles
-(``comuvia.profiles.dependencies`` v1/v2 with selection-aware impact and
-``comuvia.profiles.edition_review``), whole-bundle verification and independent
+(``comuvia.profiles.dependencies`` v1/v2/v3 with selection-aware impact, including
+``table_cell`` and ``document_span`` selectors built by ``table_cell_selector`` and
+``document_span_selector``; ``comuvia.profiles.edition_review``; and
+``comuvia.profiles.citation_hygiene``), whole-bundle verification and independent
 expectations (``verify_bundle``, ``check_embedded``, ``expectation``,
 ``check_expectation``), a single-writer append-only record store with canonical JSONL
 export/import, tamper-evident checkpoints and optional profile enforcement, eligibility
@@ -18,7 +20,7 @@ and the ``comuvia`` command-line interface. There is no aggregate score, no netw
 access and no runtime dependency.
 """
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 
 from .builders import (
     StalePin,
@@ -64,7 +66,14 @@ from .identity import (
     verify,
 )
 from .issues import Issue, RefusalError
-from .selectors import SelectorCheck, check_selector, locate_quote
+from .selectors import (
+    SelectorCheck,
+    check_selector,
+    document_span_selector,
+    locate_quote,
+    parse_a1_range,
+    table_cell_selector,
+)
 from .store import RecordStore, StoreEntry, StoreReport
 from .validation import RECORD_TYPES, SCHEMA_VERSION, load_record, schema_dir, schema_files, validate
 
@@ -91,6 +100,7 @@ __all__ = [
     "check_selector",
     "content_digest",
     "descriptor_content",
+    "document_span_selector",
     "evaluate",
     "evaluation_records",
     "expectation",
@@ -102,6 +112,7 @@ __all__ = [
     "locate_quote",
     "new_record",
     "not_applicable_marker",
+    "parse_a1_range",
     "parse_json",
     "preflight",
     "record_digest",
@@ -114,6 +125,7 @@ __all__ = [
     "schema_files",
     "snapshot_content",
     "stale_pins",
+    "table_cell_selector",
     "unretained_content",
     "validate",
     "verify",

@@ -1,0 +1,34 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "src-calder-news-article",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "news_article",
+  "locator": "https://news.example.net/2027/01/calder-volumes",
+  "captured_at": "2027-01-10T09:00:00Z",
+  "source_published_at": {
+    "date": "2027-01-09",
+    "precision": "day"
+  },
+  "source_version": "1",
+  "content": {
+    "media_type": "text/html",
+    "retained": false,
+    "byte_length": {
+      "unknown": "not_retrieved"
+    },
+    "digest": {
+      "unknown": "not_retrieved"
+    }
+  },
+  "language": "en",
+  "captured_assets": [],
+  "not_captured": [
+    "source_text"
+  ],
+  "extensions": {},
+  "recorded_by": "fixture:synthetic-recorder",
+  "recorded_at": "2027-01-10T09:00:00Z"
+}

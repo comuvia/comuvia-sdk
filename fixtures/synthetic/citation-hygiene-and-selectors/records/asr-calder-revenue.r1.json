@@ -1,0 +1,48 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "source_assertion",
+  "id": "asr-calder-revenue",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource": {
+    "record_type": "resource_snapshot",
+    "id": "src-calder-filing",
+    "revision": 1,
+    "digest": "sha256:db726ec1de2a842007543ff31da469afdd8b64432868ad2823f890160ee3a711"
+  },
+  "quote": {
+    "exact": "Operating revenue grew 9 percent",
+    "verbatim": true,
+    "language": "en",
+    "translation": null
+  },
+  "selector": {
+    "text_quote": {
+      "exact": "Operating revenue grew 9 percent",
+      "prefix": "rcent to 412,000 TEU in FY2026.\n",
+      "suffix": " while operating costs grew 4 pe"
+    },
+    "text_position": {
+      "start": 132,
+      "end": 164
+    },
+    "media_time": {
+      "unknown": "not_applicable",
+      "note": "text resource: it has no timeline"
+    }
+  },
+  "attributed_to": {
+    "name": "Port Calder Harbour Board (fictional)",
+    "basis": "filing"
+  },
+  "assertion_kind": "factual_claim",
+  "stated_probability": null,
+  "extensions": {
+    "org.comuvia.citation-hygiene/v1": {
+      "claim_criticality": "institutional_factual"
+    }
+  },
+  "recorded_by": "fixture:synthetic-recorder",
+  "recorded_at": "2027-01-10T10:00:00Z"
+}
