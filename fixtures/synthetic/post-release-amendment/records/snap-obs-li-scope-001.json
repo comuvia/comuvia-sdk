@@ -1,0 +1,35 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-obs-li-scope-001",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "web_page",
+  "locator": "https://social.example.invalid/posts/calder01#comment-2",
+  "captured_at": "2027-02-02T10:05:00Z",
+  "source_published_at": {
+    "date": "2027-02-02",
+    "precision": "day"
+  },
+  "source_version": "1",
+  "content": {
+    "media_type": "text/html",
+    "retained": false,
+    "byte_length": {
+      "unknown": "not_retained",
+      "note": "platform terms restrict retaining page bytes"
+    },
+    "digest": {
+      "unknown": "not_retained",
+      "note": "platform terms restrict retaining page bytes"
+    }
+  },
+  "language": "en",
+  "captured_assets": [],
+  "not_captured": [
+    "page_html"
+  ],
+  "recorded_by": "fixture:harbor-recorder",
+  "recorded_at": "2027-02-02T10:05:00Z"
+}

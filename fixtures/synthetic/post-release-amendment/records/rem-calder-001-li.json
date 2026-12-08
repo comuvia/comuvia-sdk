@@ -1,0 +1,31 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "rem-calder-001-li",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "application/json",
+    "byte_length": 658,
+    "digest": "sha256:e485e6d4831a013cda14a1d029569d2e4cacd0066398fcb3645350519a3b9d0e"
+  },
+  "content_schema": "amendment-remediation/1",
+  "origin": {
+    "name": "Harbor Dispatch Desk",
+    "locator": "https://harbor-dispatch.example.invalid/desk"
+  },
+  "published_at": {
+    "date": "2027-02-01",
+    "precision": "day"
+  },
+  "retrieved_at": "2027-02-02T10:05:00Z",
+  "units": [],
+  "rights_reference": {
+    "unknown": "synthetic"
+  },
+  "access": "public",
+  "locator": "https://harbor-dispatch.example.invalid/artifacts/rem-calder-001-li.json",
+  "recorded_by": "fixture:harbor-recorder",
+  "recorded_at": "2027-02-02T10:05:00Z"
+}

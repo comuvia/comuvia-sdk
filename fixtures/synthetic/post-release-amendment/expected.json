@@ -1,0 +1,84 @@
+{
+  "fixture": "post-release-amendment",
+  "content_identity": [
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-calder-captions-en",
+        "revision": 1
+      },
+      "digest": "sha256:fc78ecbaf066cf71f440305f8feda37cd074f3016e2da80a0e57a9a1accf6b5f"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-obs-yt-scope-001",
+        "revision": 1
+      },
+      "digest": "sha256:cf24156829ec652b91740ddd7cce21ac8bcea3fd750e29c26e840d93b8e1f1f4"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-obs-web-erratum-002",
+        "revision": 1
+      },
+      "digest": "sha256:64c205f1337437fc506e92533b2f40522dc5eed419a957a28520e2fbd7b6b1b6"
+    }
+  ],
+  "record_digests": {
+    "resource_snapshot/snap-calder-captions-en/r1": "sha256:ffa504335947246c3cd6375bcc699be3d44d375fa9ff169464a3f687c2c73cd4",
+    "source_assertion/asr-calder-lifts-spoken/r1": "sha256:49caf83e4e4be0bdd5d8319ec05b0d46ff4c84b0ba67c37e0c7dff5115c777bf",
+    "artifact_descriptor/art-calder-brief-deck/r1": "sha256:29f225af07917c922d3820f90fd885870476cc4ec43862647fb9527e1f3dce19",
+    "artifact_descriptor/art-calder-table/r1": "sha256:b305958b76f0e51bcd0f604889fd44bc3696a25483ce22844767ee5a89b33255",
+    "artifact_descriptor/sum-rev-calder-q1-ed1/r1": "sha256:566c0e90dca1fa759d3aaf8407aa2bdd1e356f880fc855dc2cb69fe85b0d9d84",
+    "artifact_descriptor/rev-calder-q1-ed1/r1": "sha256:c53be55e4bce45e1ab958be1300b7ac871403aaffcab80efa252f11d809bbfde",
+    "artifact_descriptor/amnd-calder-scope-001/r1": "sha256:663056f6d142132b6541f99071de9d9634f7e04a465a6cd87b3f1fa80a00f53b",
+    "artifact_descriptor/sum-rev-amnd-calder-001/r1": "sha256:ea03979104a3a8f45be62c26e754ae0fab2bf229921ba446a01b6b4b1553f94a",
+    "artifact_descriptor/rev-amnd-calder-001/r1": "sha256:2f0e785117c38dbbea32fee946635deb3d23b74e61733f44893d90ef702570bb",
+    "resource_snapshot/snap-obs-yt-scope-001/r1": "sha256:83b9c681e353b1742e5739405a40f112a2a2617c7b3640172869f509cb4ab2b3",
+    "resource_snapshot/snap-obs-li-scope-001/r1": "sha256:cff957bae01e9011d15a8ae6698b6113c49a8f280b9f28e7abe4960b02f500e6",
+    "artifact_descriptor/rem-calder-001-yt/r1": "sha256:5f294bfaece4da3d9e7f21f2df5c5a89d33a9de1467fe0bbcd465a2380068628",
+    "artifact_descriptor/rem-calder-001-li/r1": "sha256:847b4d437794003bbf3c2c6e8d91f6ef8561f4038e9d7a3a822ba721cff338eb",
+    "artifact_descriptor/amnd-calder-erratum-002/r1": "sha256:015fcea7412a29b2e5a711049f05b0cbaf271aef3ad8e40dfd5a325145d95bc4",
+    "artifact_descriptor/sum-rev-amnd-calder-002/r1": "sha256:41e8af4a369b1c910d5a1f2f9e1dc520cd98cd1c1155ee8fdd412d5c9f75d053",
+    "artifact_descriptor/rev-amnd-calder-002/r1": "sha256:dca0455232ab590ef5b14eba119e7493d4641e30c63f4829c6ab9f886aee03ef",
+    "resource_snapshot/snap-obs-web-erratum-002/r1": "sha256:dba463e43a3d189ca8ff89fbc321a62c82a3d0b1dd82856c3a78f587f73e697f",
+    "artifact_descriptor/rem-calder-002-web/r1": "sha256:c4843d33c687e8bb1e31d57677e84ec6b7c87aff2a50cccc8b14f8574ca822f6"
+  },
+  "amendments": {
+    "edition_review": "artifact_descriptor/rev-calder-q1-ed1/r1",
+    "effective_edition_state": "amended_complete",
+    "counts": {
+      "clarification": 0,
+      "scope_note": 1,
+      "erratum": 1,
+      "retraction": 0
+    },
+    "withdrawn_count": 0,
+    "unremediated": [],
+    "verify_bundle_ok": true,
+    "media_durations": {
+      "resource_snapshot/snap-calder-captions-en/r1": 120.0
+    },
+    "timed_segments": {
+      "resource_snapshot/snap-calder-captions-en/r1": [
+        {
+          "start_seconds": 0.0,
+          "end_seconds": 11.5,
+          "text": "Opening harbor weather report."
+        },
+        {
+          "start_seconds": 12.0,
+          "end_seconds": 28.5,
+          "text": "Port Calder handled forty-two thousand container lifts in January,"
+        },
+        {
+          "start_seconds": 29.0,
+          "end_seconds": 45.0,
+          "text": "while North Basin ferry ramps handled regional roll-on cargo."
+        }
+      ]
+    }
+  }
+}

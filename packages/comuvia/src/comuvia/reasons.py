@@ -86,6 +86,15 @@ INVALID_CITATION_PROFILE = "invalid_citation_profile"
 UNVERIFIED_UPSTREAM = "unverified_upstream"
 UPSTREAM_EXCERPT_AS_SUPPORT = "upstream_excerpt_as_support"
 
+# Post-release amendments (``org.comuvia.amendment/v1``, emitted by comuvia.profiles.amendment).
+INVALID_AMENDMENT = "invalid_amendment"
+UNREVIEWED_AMENDMENT = "unreviewed_amendment"
+TARGET_MISSING = "target_missing"
+TARGET_MISMATCH = "target_mismatch"
+SELECTOR_INVALID = "selector_invalid"
+UNREMEDIATED_DESTINATION = "unremediated_destination"
+SUPERSEDE_PENDING = "supersede_pending"
+
 # Record store: append refusals and writer lock.
 NOT_A_STORE = "not_a_store"
 STORE_EXISTS = "store_exists"
@@ -185,4 +194,8 @@ HYGIENE_CODES = frozenset({
     LLM_REFERRAL_LEAK, CHAT_SHARE_WRAPPER_URL, AUTHORITY_TIER_MISMATCH, BARE_HOMEPAGE_CITATION,
     UNRETAINED_PRIMARY_CLAIM, VERBATIM_QUOTE_MISMATCH, INVALID_CITATION_PROFILE, UNVERIFIED_UPSTREAM,
     UPSTREAM_EXCERPT_AS_SUPPORT,
+})
+AMENDMENT_CODES = frozenset({
+    INVALID_AMENDMENT, UNREVIEWED_AMENDMENT, TARGET_MISSING, TARGET_MISMATCH,
+    SELECTOR_INVALID, SELECTOR_MISMATCH, UNREMEDIATED_DESTINATION, SUPERSEDE_PENDING,
 })

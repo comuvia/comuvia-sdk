@@ -10,8 +10,9 @@ checks (``locate_quote``, ``check_selector``), detached OpenTimestamps proof par
 (``comuvia.ots``, never verified against a block chain), validated application profiles
 (``comuvia.profiles.dependencies`` v1/v2/v3 with selection-aware impact, including
 ``table_cell`` and ``document_span`` selectors built by ``table_cell_selector`` and
-``document_span_selector``; ``comuvia.profiles.edition_review``; and
-``comuvia.profiles.citation_hygiene``), whole-bundle verification and independent
+``document_span_selector``; ``comuvia.profiles.edition_review``;
+``comuvia.profiles.citation_hygiene``; and ``comuvia.profiles.amendment``), whole-bundle
+verification and independent
 expectations (``verify_bundle``, ``check_embedded``, ``expectation``,
 ``check_expectation``), a single-writer append-only record store with canonical JSONL
 export/import, tamper-evident checkpoints and optional profile enforcement, eligibility
@@ -20,7 +21,7 @@ and the ``comuvia`` command-line interface. There is no aggregate score, no netw
 access and no runtime dependency.
 """
 
-__version__ = "0.1.4"
+__version__ = "0.1.5"
 
 from .builders import (
     StalePin,

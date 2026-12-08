@@ -1,0 +1,29 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-obs-web-erratum-002",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "web_page",
+  "locator": "https://harbor-dispatch.example.invalid/calder-q1#erratum-2",
+  "captured_at": "2027-02-02T11:30:00Z",
+  "source_published_at": {
+    "date": "2027-02-02",
+    "precision": "day"
+  },
+  "source_version": "1",
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "retained": true,
+    "byte_length": 76,
+    "digest": "sha256:64c205f1337437fc506e92533b2f40522dc5eed419a957a28520e2fbd7b6b1b6"
+  },
+  "language": "en",
+  "captured_assets": [
+    "banner_text"
+  ],
+  "not_captured": [],
+  "recorded_by": "fixture:harbor-recorder",
+  "recorded_at": "2027-02-02T11:30:00Z"
+}

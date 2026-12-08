@@ -1,0 +1,31 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "art-calder-brief-deck",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "application/json",
+    "byte_length": 108,
+    "digest": "sha256:0e81fdb74efe6ff05a94eac893d0ce666fe54fa41a3af92bba2ae41aedf02426"
+  },
+  "content_schema": "document-blocks/1",
+  "origin": {
+    "name": "Harbor Dispatch Desk",
+    "locator": "https://harbor-dispatch.example.invalid/desk"
+  },
+  "published_at": {
+    "date": "2027-02-01",
+    "precision": "day"
+  },
+  "retrieved_at": "2027-02-01T10:10:00Z",
+  "units": [],
+  "rights_reference": {
+    "unknown": "synthetic"
+  },
+  "access": "public",
+  "locator": "https://harbor-dispatch.example.invalid/artifacts/art-calder-brief-deck.json",
+  "recorded_by": "fixture:harbor-recorder",
+  "recorded_at": "2027-02-01T10:10:00Z"
+}

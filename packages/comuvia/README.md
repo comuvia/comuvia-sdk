@@ -2,7 +2,7 @@
 
 `comuvia` is an offline, provider-neutral library for evidence and prediction records. It keeps exact source bytes separate from record identity. Statements, interpretations, assessments and declared probabilities are distinct record types, and a missing value stays explicitly unknown or withheld. Only explicitly eligible structured forecasts are scored; every other candidate is reported with named exclusion reasons.
 
-Version 0.1.4 · Apache-2.0 · Python 3.11–3.13 · PEP 561 typed · no runtime dependencies · no network access.
+Version 0.1.5 · Apache-2.0 · Python 3.11–3.13 · PEP 561 typed · no runtime dependencies · no network access.
 
 ## Install
 
@@ -67,8 +67,8 @@ Run them from the repository root. Every person, organisation and value in the [
 | Identity | RFC 8785 canonical bytes; SHA-256 record and content digests; wheel runtime identity; references that carry digests; separate record, content and reference results | `canonicalize`, `record_digest`, `content_digest`, `reference_to`, `runtime_identity`, `verify`, `revision_conflicts` | `comuvia digest`, `comuvia verify` |
 | Proof parsing | Detached OpenTimestamps (`.ots`) binary proof parser: header, operations and attestations (block heights, calendar URIs, merkle roots). Never checked against Bitcoin or calendars | `comuvia.ots.parse_proof`, `comuvia.ots.check_proof_digest` | `comuvia verify --ots` |
 | Selectors & quote locating | Deterministic quote locator plus verbatim quote, prefix/suffix, code-point range and optional `media_time` verification against retained bytes and timed segments; builders for `table_cell` (A1 ranges) and `document_span` selections | `locate_quote`, `check_selector`, `parse_a1_range`, `table_cell_selector`, `document_span_selector` | `comuvia verify --content` |
-| Validated profiles | Dependency lineage (`org.comuvia.dependencies/v1`, selection-aware `v2`, and `v3` with `table_cell` and `document_span`), exact-edition review binding (`edition-review/1`), and citation hygiene (`org.comuvia.citation-hygiene/v1`: offline URL inspection, authority-tier and retention rules, verbatim quotes, cited upstream sources that were not analysed) | `comuvia.profiles.dependencies`, `comuvia.profiles.edition_review`, `comuvia.profiles.citation_hygiene` | `comuvia store verify --profiles` (dependencies), `comuvia bundle verify` |
-| Bundle verification | Offline verification across records, retained bytes, selectors, profiles, citation hygiene, embedded JSON references and independent expectations | `verify_bundle`, `check_embedded`, `expectation`, `check_expectation` | `comuvia bundle verify [--citation-hygiene]`, `comuvia bundle expectation` |
+| Validated profiles | Dependency lineage (`org.comuvia.dependencies/v1`, selection-aware `v2`, and `v3` with `table_cell` and `document_span`), exact-edition review binding (`edition-review/1`), citation hygiene (`org.comuvia.citation-hygiene/v1`: offline URL inspection, authority-tier and retention rules, verbatim quotes, cited upstream sources that were not analysed), and post-release amendments (`org.comuvia.amendment/v1`: span-pinned clarifications, scope notes, errata, retractions, pre-receipt review approval, and multi-destination observation receipts) | `comuvia.profiles.dependencies`, `comuvia.profiles.edition_review`, `comuvia.profiles.citation_hygiene`, `comuvia.profiles.amendment` | `comuvia store verify --profiles` (dependencies), `comuvia bundle verify`, `comuvia bundle amendments` |
+| Bundle verification | Offline verification across records, retained bytes, selectors, profiles, citation hygiene, post-release amendments, embedded JSON references and independent expectations | `verify_bundle`, `check_embedded`, `expectation`, `check_expectation` | `comuvia bundle verify [--citation-hygiene]`, `comuvia bundle amendments [--require-remediated]`, `comuvia bundle expectation` |
 | Record store | Single writer, append-only, crash-safe; canonical JSONL export/import; tamper-evident index prefix checkpoints; optional profile enforcement; `verify` names each problem | `RecordStore` | `comuvia store init/append/verify/show/export/import/checkpoint/repair` |
 | Evaluation | The packaged `binary-brier-v1` rule: every failing eligibility check named, all counts shown, raw binary64 losses, **no aggregate score** | `evaluate`, `load_rule` | `comuvia evaluate` |
 | Reproduction | Re-derives a stored evaluation from the forecast, outcome and rule it pins by digest | `evaluation_records`, `reproduce` | `comuvia evaluate --append`, `comuvia reproduce` |
@@ -79,7 +79,7 @@ Run them from the repository root. Every person, organisation and value in the [
 - **Text `media_time` in 0.1.** `source_assertion.selector` requires `media_time`. Because 0.1 has no dedicated not-applicable marker, record a plain-text source's `media_time` as `{"unknown": "not_applicable", "note": "text resource has no timeline"}` and read that code as non-applicable rather than missing data.
 - **Frozen dataclasses.** Result types (`SelectorCheck`, `Verification`, `EvaluationReport`, `StoreReport`, `Issue`, etc.) are frozen dataclasses; inspect class-level fields with `dataclasses.fields()`.
 
-## What 0.1.0–0.1.4 promise
+## What 0.1.0–0.1.5 promise
 
 - **Record shapes.** The `comuvia/0.1` shapes are frozen: the packaged schemas, and the record digest (SHA-256 over RFC 8785 bytes of the whole body). Any change is a new schema version.
 - **Scoring rule.** `binary-brier-v1` version `1`, `sha256:9a0180cf0678614b3d423ca8e641bff9805e8582ce898438d8586251f96877c1`. A changed rule is a new version; a stored evaluation pins its rule by digest.

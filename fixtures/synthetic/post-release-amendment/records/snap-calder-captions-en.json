@@ -1,0 +1,29 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-calder-captions-en",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "transcript",
+  "locator": "https://harbor-dispatch.example.invalid/calder-q1/captions-en.txt",
+  "captured_at": "2027-02-01T10:00:00Z",
+  "source_published_at": {
+    "date": "2027-02-01",
+    "precision": "day"
+  },
+  "source_version": "1",
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "retained": true,
+    "byte_length": 129,
+    "digest": "sha256:fc78ecbaf066cf71f440305f8feda37cd074f3016e2da80a0e57a9a1accf6b5f"
+  },
+  "language": "en",
+  "captured_assets": [
+    "captions_en_txt"
+  ],
+  "not_captured": [],
+  "recorded_by": "fixture:harbor-recorder",
+  "recorded_at": "2027-02-01T10:00:00Z"
+}

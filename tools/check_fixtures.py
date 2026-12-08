@@ -40,7 +40,7 @@ FIXTURES = REPO / "fixtures" / "synthetic"
 sys.path.insert(0, str(REPO / "packages" / "comuvia" / "src"))
 
 from comuvia import record_digest, reference_to, validate, verify_bundle  # noqa: E402
-from comuvia.profiles import citation_hygiene, dependencies  # noqa: E402
+from comuvia.profiles import amendment, citation_hygiene, dependencies  # noqa: E402
 
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 
@@ -173,6 +173,13 @@ def check_fixture(directory: Path) -> list[str]:
                 contents[ref_key(body)] = artifacts[body["content"]["digest"]].read_bytes()
         errors += check_hygiene_block(records, contents, expected)
 
+    if "amendments" in expected:
+        contents = dict(snapshots)
+        for body in records.values():
+            if body["record_type"] == "artifact_descriptor" and body["content"]["digest"] in artifacts:
+                contents[ref_key(body)] = artifacts[body["content"]["digest"]].read_bytes()
+        errors += check_amendments_block(records, contents, expected)
+
     if shutil.which("git") and (REPO / ".git").exists():
         paths = [str(p.relative_to(REPO)) for p in [*sources.values(), *artifacts.values()]]
         attrs = subprocess.run(
@@ -298,6 +305,33 @@ def check_hygiene_block(records: dict, contents: dict, expected: dict) -> list[s
             ok = got == probe["expect"]
         if not ok:
             errors.append(f"probe '{probe['name']}': expected {probe['expect']}, got {got}")
+    return errors
+
+
+def check_amendments_block(records: dict, contents: dict, expected: dict) -> list[str]:
+    errors: list[str] = []
+    block = expected["amendments"]
+    bodies = list(records.values())
+    for name, digest in expected.get("record_digests", {}).items():
+        body = next((b for k, b in records.items() if label(k) == name), None)
+        if body is None or record_digest(body) != digest:
+            errors.append(f"expected.json: record digest of {name}")
+    md = block.get("media_durations")
+    segs = block.get("timed_segments")
+    issues = amendment.check_amendments(bodies, contents, media_durations=md, timed_segments=segs)
+    if issues:
+        errors.append(f"amendment issues present: {issues}")
+    ed_rev = next((b for k, b in records.items() if label(k) == block["edition_review"]), None)
+    if ed_rev is None:
+        errors.append(f"expected.json: edition_review {block['edition_review']} missing")
+    else:
+        st = amendment.amendment_status(ed_rev, bodies, contents, media_durations=md, timed_segments=segs)
+        for field in ("effective_edition_state", "counts", "withdrawn_count", "unremediated"):
+            if st[field] != block[field]:
+                errors.append(f"amendment_status.{field}: expected {block[field]}, got {st[field]}")
+    report = verify_bundle(bodies, contents=contents, check_embedded_pins=True, media_durations=md, timed_segments=segs)
+    if report.ok != block["verify_bundle_ok"]:
+        errors.append(f"verify_bundle: ok={report.ok} issues={report.issues}")
     return errors
 
 

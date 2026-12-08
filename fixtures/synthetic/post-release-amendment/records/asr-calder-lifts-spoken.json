@@ -1,0 +1,43 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "source_assertion",
+  "id": "asr-calder-lifts-spoken",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource": {
+    "record_type": "resource_snapshot",
+    "id": "snap-calder-captions-en",
+    "revision": 1,
+    "digest": "sha256:ffa504335947246c3cd6375bcc699be3d44d375fa9ff169464a3f687c2c73cd4"
+  },
+  "quote": {
+    "exact": "Port Calder handled forty-two thousand container lifts in January",
+    "verbatim": true,
+    "language": "en",
+    "translation": null
+  },
+  "selector": {
+    "text_quote": {
+      "exact": "Port Calder handled forty-two thousand container lifts in January",
+      "prefix": "",
+      "suffix": ", while North Basin ferry ramps "
+    },
+    "text_position": {
+      "start": 0,
+      "end": 65
+    },
+    "media_time": {
+      "start_seconds": 12.0,
+      "end_seconds": 28.5
+    }
+  },
+  "attributed_to": {
+    "name": "Harbor Dispatch Narrator",
+    "basis": "broadcast_caption"
+  },
+  "assertion_kind": "factual_claim",
+  "stated_probability": null,
+  "recorded_by": "fixture:harbor-recorder",
+  "recorded_at": "2027-02-01T10:05:00Z"
+}

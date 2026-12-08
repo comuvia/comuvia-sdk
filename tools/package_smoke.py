@@ -83,6 +83,7 @@ REQUIRED_WHEEL = {
        "comuvia/builders.py", "comuvia/bundle.py", "comuvia/ots.py", "comuvia/cli.py",
        "comuvia/store.py", "comuvia/evaluation.py", "comuvia/profiles/__init__.py",
        "comuvia/profiles/dependencies.py", "comuvia/profiles/edition_review.py",
+       "comuvia/profiles/citation_hygiene.py", "comuvia/profiles/amendment.py",
        f"comuvia-{VERSIONS['comuvia']}.dist-info/licenses/LICENSE"],
     "foreglass": [f"foreglass/{m}.py" for m in ("client", "intake", "catalog", "normalize", "capabilities", "reasons")]
     + [f"foreglass-{VERSIONS['foreglass']}.dist-info/licenses/LICENSE"],
@@ -514,6 +515,7 @@ def command_check(args: argparse.Namespace) -> dict:
                 "tutorial_h_pinned_evaluation.py",
                 "tutorial_j_bundle_and_selection.py",
                 "tutorial_k_citation_hygiene.py",
+                "tutorial_l_amendments.py",
             ]
             if "foreglass" in present:
                 names.append("tutorial_c_foreglass.py")

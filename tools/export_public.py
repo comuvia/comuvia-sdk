@@ -74,6 +74,7 @@ PUBLIC_PATHS = [
     "release/0.1.2",
     "release/0.1.3",
     "release/0.1.4",
+    "release/0.1.5",
     "tools",
 ]
 # Initial mode only: the first public commit used this date and message. Chained exports

@@ -1,0 +1,31 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "amnd-calder-scope-001",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "application/json",
+    "byte_length": 793,
+    "digest": "sha256:67219e982a6d1d049111c19a68c87eceb9744257df5603c77e4472fa5939fa97"
+  },
+  "content_schema": "edition-amendment/1",
+  "origin": {
+    "name": "Harbor Dispatch Desk",
+    "locator": "https://harbor-dispatch.example.invalid/desk"
+  },
+  "published_at": {
+    "date": "2027-02-01",
+    "precision": "day"
+  },
+  "retrieved_at": "2027-02-02T09:00:00Z",
+  "units": [],
+  "rights_reference": {
+    "unknown": "synthetic"
+  },
+  "access": "public",
+  "locator": "https://harbor-dispatch.example.invalid/artifacts/amnd-calder-scope-001.json",
+  "recorded_by": "fixture:harbor-recorder",
+  "recorded_at": "2027-02-02T09:00:00Z"
+}

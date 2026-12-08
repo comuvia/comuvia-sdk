@@ -1,0 +1,29 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-obs-yt-scope-001",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "web_page",
+  "locator": "https://video.example.invalid/watch?v=calder01#comment-1",
+  "captured_at": "2027-02-02T10:00:00Z",
+  "source_published_at": {
+    "date": "2027-02-02",
+    "precision": "day"
+  },
+  "source_version": "1",
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "retained": true,
+    "byte_length": 60,
+    "digest": "sha256:cf24156829ec652b91740ddd7cce21ac8bcea3fd750e29c26e840d93b8e1f1f4"
+  },
+  "language": "en",
+  "captured_assets": [
+    "comment_text"
+  ],
+  "not_captured": [],
+  "recorded_by": "fixture:harbor-recorder",
+  "recorded_at": "2027-02-02T10:00:00Z"
+}

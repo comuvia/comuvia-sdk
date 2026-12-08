@@ -1,0 +1,31 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "amnd-calder-erratum-002",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "application/json",
+    "byte_length": 829,
+    "digest": "sha256:f5c3aed8ac08ee2f2f91a0cd2b2df1126cec73e0a79d412d2451531b42b78b55"
+  },
+  "content_schema": "edition-amendment/1",
+  "origin": {
+    "name": "Harbor Dispatch Desk",
+    "locator": "https://harbor-dispatch.example.invalid/desk"
+  },
+  "published_at": {
+    "date": "2027-02-01",
+    "precision": "day"
+  },
+  "retrieved_at": "2027-02-02T11:00:00Z",
+  "units": [],
+  "rights_reference": {
+    "unknown": "synthetic"
+  },
+  "access": "public",
+  "locator": "https://harbor-dispatch.example.invalid/artifacts/amnd-calder-erratum-002.json",
+  "recorded_by": "fixture:harbor-recorder",
+  "recorded_at": "2027-02-02T11:00:00Z"
+}

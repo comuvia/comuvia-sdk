@@ -10,8 +10,12 @@
 - ``comuvia.profiles.citation_hygiene``: ``org.comuvia.citation-hygiene/v1`` (offline URL
   inspection, authority-tier and retention rules on claims, verbatim quotes against
   verified bytes, and cited upstream sources that were not analysed).
+- ``comuvia.profiles.amendment``: ``org.comuvia.amendment/v1`` (post-release
+  ``edition-amendment/1`` and ``amendment-remediation/1`` lifecycle: span-pinned
+  clarifications, scope notes, errata and retractions, pre-receipt ``edition-review/1``
+  approval, and multi-destination observation receipts).
 """
 
-from . import citation_hygiene, dependencies, edition_review
+from . import amendment, citation_hygiene, dependencies, edition_review
 
-__all__ = ["citation_hygiene", "dependencies", "edition_review"]
+__all__ = ["amendment", "citation_hygiene", "dependencies", "edition_review"]

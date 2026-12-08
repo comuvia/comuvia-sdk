@@ -26,6 +26,7 @@ from .identity import (
     verify,
 )
 from .issues import Issue, RefusalError
+from .profiles import amendment as _amnd
 from .profiles import citation_hygiene as _ch
 from .profiles import dependencies as _deps
 from .profiles import edition_review as _er
@@ -409,6 +410,8 @@ def verify_bundle(
     expectation_manifest: Mapping | None = None,
     check_hygiene: bool = False,
     domain_tiers: Mapping[str, str] | None = None,
+    media_durations: Mapping | None = None,
+    timed_segments: Mapping | None = None,
 ) -> BundleReport:
     """Verify an evidence bundle offline across records, bytes, selectors, profiles and expectations.
 
@@ -512,6 +515,15 @@ def verify_bundle(
                     for reason_code in rev_report["reasons"]:
                         issues.add(Issue(f"{rec_name}:/content", reasons.INVALID_PROFILE,
                                          f"edition-review/1 {rev_report['state']}: {reason_code}"))
+        if _amnd.carries_profile(valid_bodies):
+            for a_issue in _amnd.check_amendments(
+                valid_bodies,
+                verified_contents,
+                media_durations=media_durations,
+                timed_segments=timed_segments,
+                require_complete=False,
+            ):
+                issues.add(Issue(f"{a_issue.record}:{a_issue.pointer}", a_issue.code, a_issue.message))
 
     hygiene_checked = False
     profiled_hygiene = check_profiles and _ch.carries_profile(valid_bodies)

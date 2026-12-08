@@ -12,14 +12,16 @@ import sys
 from pathlib import Path
 
 from . import __version__, reasons
-from .bundle import expectation, preflight, verify_bundle
+from .bundle import _load_bundle_source, expectation, preflight, verify_bundle
 from .evaluation import evaluate, evaluation_records, reproduce
 from .identity import canonicalize, content_digest, parse_json, record_digest, revision_conflicts, verify
 from .issues import Issue, RefusalError, pointer_join
 from .ots import ProofError, check_proof_digest, parse_proof
+from .profiles import amendment as _amnd
+from .profiles import edition_review as _er
 from .selectors import check_selector
 from .store import RecordStore
-from .validation import instant, load_record
+from .validation import instant, load_record, validate
 
 OK, FAILED, USAGE = 0, 1, 2
 
@@ -515,6 +517,90 @@ def cmd_bundle_expectation(args, out: _Output) -> int:
     return OK
 
 
+def cmd_bundle_amendments(args, out: _Output) -> int:
+    if "\x00" in args.target or args.target.startswith(("\\\\", "//")):
+        raise RefusalError([Issue("", reasons.INVALID_CONTENT_INPUT, "network/UNC paths are refused")])
+    content_map = _load_path_map(args.content_map) if args.content_map else {}
+    bodies, load_issues = _load_bundle_source(args.target)
+    issues: list[Issue] = list(load_issues)
+    valid_bodies: list[dict] = []
+    for pos, body in enumerate(bodies):
+        if not isinstance(body, dict):
+            issues.append(Issue(f"/{pos}", reasons.NOT_AN_OBJECT, "record must be a mapping"))
+            continue
+        v_issues = validate(body)
+        if v_issues:
+            rec_name = _amnd.label(_amnd.key_of(body))
+            issues.extend(Issue(f"{rec_name}:{vi.pointer}", vi.code, vi.message) for vi in v_issues)
+        else:
+            valid_bodies.append(body)
+
+    verified_contents: dict[tuple, bytes] = {}
+    for body in valid_bodies:
+        key = _amnd.key_of(body)
+        raw = content_map.get(_amnd.label(key))
+        if raw is not None and verify(body, content=raw).content_identity == "match":
+            verified_contents[key] = raw
+
+    integrity = _amnd.check_amendments(valid_bodies, verified_contents, require_complete=False)
+    issues.extend(Issue(f"{i.record}:{i.pointer}", i.code, i.message) for i in integrity)
+
+    review_records = [
+        b for b in valid_bodies
+        if b.get("record_type") == "artifact_descriptor" and b.get("content_schema") == _er.REVIEW
+    ]
+    if args.review_id:
+        selected = [b for b in review_records if b.get("id") == args.review_id]
+        if not selected:
+            raise _Usage(f"no edition-review/1 record with id {args.review_id!r}")
+    else:
+        targeted_keys: set[tuple] = set()
+        for body in valid_bodies:
+            if body.get("record_type") == "artifact_descriptor" and body.get("content_schema") == _amnd.AMENDMENT_SCHEMA:
+                raw = verified_contents.get(_amnd.key_of(body))
+                if raw is not None:
+                    try:
+                        parsed = parse_json(raw)
+                    except RefusalError:
+                        parsed = None
+                    if isinstance(parsed, dict) and isinstance(parsed.get("edition_review"), dict):
+                        er_pin = parsed["edition_review"]
+                        targeted_keys.add((er_pin.get("record_type"), er_pin.get("id"), er_pin.get("revision")))
+        selected = [b for b in review_records if _amnd.key_of(b) in targeted_keys] or review_records
+
+    selected = sorted(selected, key=lambda b: (b["id"], b["revision"]))
+    editions = [_amnd.amendment_status(rev, valid_bodies, verified_contents) for rev in selected]
+    incomplete = any(
+        ed["effective_edition_state"] in ("remediation_pending", "supersede_required")
+        for ed in editions
+    )
+    ok = not issues and not (args.require_remediated and incomplete)
+    data = {
+        "ok": ok,
+        "profile": _amnd.NAMESPACE,
+        "require_remediated": bool(args.require_remediated),
+        "editions": editions,
+        "issues": _issues(sorted(set(issues))),
+        "limitations": list(_amnd.LIMITATIONS),
+    }
+    lines: list[str] = []
+    for ed in editions:
+        c = ed["counts"]
+        name = ed["edition"] or ed["edition_review"]["id"]
+        lines.append(
+            f"{name}: state={ed['effective_edition_state']} "
+            f"clarification={c['clarification']} scope_note={c['scope_note']} "
+            f"erratum={c['erratum']} retraction={c['retraction']} "
+            f"withdrawn={ed['withdrawn_count']} unremediated={len(ed['unremediated'])}"
+        )
+    if not lines:
+        lines.append("no edition-review/1 records found")
+    lines += _issue_lines(sorted(set(issues)))
+    lines.append("note: remediation receipts record observations, not offline verification")
+    out.emit(data, lines)
+    return OK if ok else FAILED
+
+
 # ------------------------------------------------------------------ parser
 
 
@@ -629,6 +715,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("target", help="store directory or JSONL file")
     p.add_argument("--out", help="write canonical expectation JSON to this file")
     p.set_defaults(handler=cmd_bundle_expectation)
+    p = bundle.add_parser("amendments", parents=[common], help="report post-release amendment and remediation observation status")
+    p.add_argument("target", help="store directory or JSONL file")
+    p.add_argument("--content-map", help="JSON mapping 'type/id/rN' to retained content file paths")
+    p.add_argument("--review-id", help="limit report to one edition-review/1 record id")
+    p.add_argument("--require-remediated", action="store_true",
+                   help="exit non-zero when any edition is remediation_pending or supersede_required")
+    p.set_defaults(handler=cmd_bundle_amendments)
     return parser
 
 
