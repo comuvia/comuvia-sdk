@@ -1,0 +1,43 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "source_assertion",
+  "id": "stmt-deposit",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource": {
+    "record_type": "resource_snapshot",
+    "id": "snap-letter",
+    "revision": 1,
+    "digest": "sha256:2a524ed0284810c417160332b8d178b24736eba327034aeab965fe21b308bee3"
+  },
+  "attributed_to": {
+    "name": "M. Arden (fictional)",
+    "basis": "document_text"
+  },
+  "quote": {
+    "exact": "I left a deposit of $500.",
+    "verbatim": true,
+    "language": "en",
+    "translation": null
+  },
+  "selector": {
+    "text_quote": {
+      "exact": "I left a deposit of $500.",
+      "prefix": "",
+      "suffix": ""
+    },
+    "text_position": {
+      "start": 101,
+      "end": 126
+    },
+    "media_time": {
+      "unknown": "not_applicable",
+      "note": "text resource: it has no timeline"
+    }
+  },
+  "assertion_kind": "factual_claim",
+  "stated_probability": null,
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-04-02T09:00:00Z"
+}

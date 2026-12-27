@@ -1,0 +1,44 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-public-survey",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "dataset_file",
+  "locator": "https://example.org/synthetic/data-governance/public-survey.csv",
+  "language": "en",
+  "source_version": "2026-12",
+  "source_published_at": {
+    "date": "2026-12-10",
+    "precision": "day"
+  },
+  "captured_at": "2026-12-20T10:00:00Z",
+  "captured_assets": [
+    "csv_bytes"
+  ],
+  "not_captured": [],
+  "content": {
+    "media_type": "text/csv; charset=utf-8",
+    "retained": true,
+    "byte_length": 68,
+    "digest": "sha256:977ba7c51d7ec136d5970485c207121af43b0653544f9a0f3495b4f124bbe79e"
+  },
+  "extensions": {
+    "org.comuvia.data-governance/v1": {
+      "profile": "data-governance/1",
+      "classification": "public",
+      "licence_id": "US-PD-17USC105",
+      "terms_checked_at": "2026-12-19",
+      "permitted_uses": [
+        "internal_analytics",
+        "public_redistribution",
+        "rag_only"
+      ],
+      "retention_until": "indefinite",
+      "origin_class": "human"
+    }
+  },
+  "recorded_by": "fixture:governance-desk",
+  "recorded_at": "2026-12-20T10:00:00Z"
+}

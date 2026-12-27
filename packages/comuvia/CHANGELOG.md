@@ -1,5 +1,36 @@
 # comuvia changelog
 
+## 0.1.6 — 2026-12-27
+
+Additive statement-checking, labelled-fact, scanned-page, incremental-rebuild, verification-report, PROV/in-toto export, offline `.ots` caller-header, commitment/Merkle, and CLI-parity capabilities on the unchanged `comuvia/0.1` schema and `comuvia-store/1` layout. Zero runtime dependencies; every existing profile, rule, report and issue code is unchanged, and existing 0.1.0 to 0.1.5 records, stores and evaluations need no rebuild.
+
+- **Checks after a correction (`comuvia.affected_checks`, `comuvia.checks`).** `affected_checks(records, changed, *, contents=None)` follows the pins of every `assessment` from a corrected record and reports, for the latest revision of each check, whether it is `affected`, `unaffected` or `unknown`. An affected check says what happened to the words it quotes: `changed`, `ambiguous`, `unscoped` (with a reason), `context_changed` or `unchanged`. Two quotes from one page are judged separately. Words cut out of a longer word or number do not count as still there (`$900` is not in `$9000`). A page that was withdrawn is `unscoped`, also when it keeps its digest. Corrected bytes count only when their digest matches the corrected record. Read-only, with a deterministic `affected-checks/1` report.
+- **Claim support (`comuvia.profiles.claim_support`, `org.comuvia.claim-support/v1`).**
+  - A statement or evidence quote may label the dates, amounts and numbers it states, and say what it rests on (`basis`) and when it holds (`true_as_of`, `valid_until`). A check may give one role per evidence item: `supports`, `contradicts`, `context` or `none_found`.
+  - `check_claim_support(records, *, as_of=None)` compares facts that share a label (catching a wrong date even when that date appears elsewhere on the page under another label), reports labels the evidence lacks, flags values that cannot be compared, reports roles that conflict with the verdict, and checks statement expiry against caller-supplied `as_of`. Only current revisions are judged, and no verdict is ever changed.
+  - `verify_bundle(check_profiles=True)` reports error-severity findings when a record carries the extension.
+  - **Reason codes:** `invalid_claim_support`, `fact_text_mismatch`, `fact_differs`, `fact_not_in_evidence`, `fact_not_comparable`, `evidence_role_conflict` and `statement_expired`, in `CLAIM_SUPPORT_CODES`.
+- **Text cleaning and page evidence (`comuvia.clean_text`, `comuvia.TEXT_CLEANING`, `comuvia.profiles.page_evidence`, `org.comuvia.page-evidence/v1`).**
+  - `clean_text()` collapses runs of white space in extracted text into a single space using a fixed character table (`comuvia.text-cleaning/1`) so quotes spanning line breaks match deterministically across Python versions and operating systems; hyphenated words are not joined.
+  - `org.comuvia.page-evidence/v1` lets a page record state its page label, original-file/image/raw-text digests, extraction method and tool, filing state, and `redacted_copy_of` pin (referencing the unredacted source snapshot),
+    and lets a quote state its page, `0..10000` integer bounding rectangle on the page image, and reader note.
+  - `check_page_evidence(records, *, contents=None, images=None, files=None, raw_texts=None)` verifies record-to-bytes agreement without opening images or PDFs, and `verify_bundle(check_profiles=True)` reports error-severity findings when present.
+  - **Reason codes:** `invalid_page_evidence`, `page_label_mismatch`, `page_image_mismatch`, `cleaned_text_mismatch`, `page_not_described` and `evidence_not_filed`, in `PAGE_EVIDENCE_CODES`.
+- **Rebuilding into a store (`comuvia.plan_rebuild`, `comuvia.apply_rebuild`, `RecordStore.append`).**
+  - `plan_rebuild(stored, built, *, ignore=("recorded_by", "recorded_at"))` compares freshly built first revisions with latest stored revisions and returns a read-only `RebuildPlan` (`new`, `revised` or `unchanged` steps with cascaded pins, unreferenced stored records, and unresolved extension pins).
+  - `apply_rebuild(store, plan, *, check_profiles=False)` validates every planned record before writing the first byte, refuses a plan if the store moved since planning, and resumes an interrupted run. `RecordStore.append` checks trailing newline integrity from the tail of the index rather than scanning the full file.
+  - **Reason codes:** `not_a_first_revision` and `store_changed`, in `REBUILD_CODES`.
+- **Public traversal helpers and CLI parity (`comuvia.identity`, `comuvia.cli`).**
+  - Promotes `iter_references(value, *, include_extensions=False)` and strict RFC 6901 `resolve_pointer(document, pointer)` into the public API.
+  - Exposes `comuvia affected-checks`, `comuvia store rebuild [--apply]`, `comuvia clean-text`, `comuvia schema list|show`, `comuvia bundle report`, and `comuvia bundle export` on the `comuvia` CLI.
+- **Verification Reports and ecosystem export adapters (`comuvia.report`, `comuvia.export`).**
+  - `verification_report()` and `render_markdown()` produce structured Procedures & Findings reports (JSON or Markdown) summarizing bundle integrity, retained bytes, selectors, edition reviews, post-release amendments, issues and explicit non-claims.
+  - `export_prov_json()` and `export_in_toto()` export validated `comuvia/0.1` bundles deterministically to W3C PROV-JSON and in-toto Statement v1 (`https://in-toto.io/Statement/v1`).
+- **Offline OTS caller-header checks, salted commitments, RFC 6962 Merkle proofs and tiered egress projection (`comuvia.ots`, `comuvia.commitments`).**
+  - `ots.verify_against_headers(proof, headers)` and `comuvia verify --ots <proof> --block-headers <headers.json>` compare computed Merkle roots offline against caller-supplied block headers (`proof_header_mismatch` on disagreement; `caller_header_verified` when matched, never querying Bitcoin or calendars).
+  - `comuvia.commitments` adds constant-time `salted_commitment`/`verify_salted_commitment`, canonical `salted-sha256-v2` `salted_digest_commitment`/`verify_salted_digest_commitment`, RFC 6962 `merkle_leaf_hash`/`merkle_root`/`merkle_inclusion_proof`/`verify_merkle_inclusion_proof`, `project_records()` and `scan_egress()`.
+- **Documentation and fixtures.** Tutorials M, N, O and P (including `calculation_example.py` for reproducible pinned-input calculations), synthetic fixtures `statement-checks`, `claim-support` and `page-evidence`, and sections 6–11 of the 0.1 records guide.
+
 ## 0.1.5 — 2026-12-07
 
 Additive post-release amendment and multi-destination remediation profile on the unchanged `comuvia/0.1` schema and `comuvia-store/1` layout. Zero runtime dependencies; `org.comuvia.dependencies/v1`–`v3`, `edition-review/1`, `org.comuvia.citation-hygiene/v1`, `binary-brier-v1`, and every existing issue code are unchanged.

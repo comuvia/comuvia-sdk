@@ -1,0 +1,43 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "source_assertion",
+  "id": "lease-rent",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource": {
+    "record_type": "resource_snapshot",
+    "id": "snap-lease-page-1",
+    "revision": 1,
+    "digest": "sha256:b4a8d182fe90f926bb7e499b826c83c502f01362750353ad8fa8cd7de56c46f8"
+  },
+  "attributed_to": {
+    "name": "Lease agreement (fictional)",
+    "basis": "document_text"
+  },
+  "quote": {
+    "exact": "The rent is $900 per month, due on the first day.",
+    "verbatim": true,
+    "language": "en",
+    "translation": null
+  },
+  "selector": {
+    "text_quote": {
+      "exact": "The rent is $900 per month, due on the first day.",
+      "prefix": "",
+      "suffix": ""
+    },
+    "text_position": {
+      "start": 105,
+      "end": 154
+    },
+    "media_time": {
+      "unknown": "not_applicable",
+      "note": "text resource: it has no timeline"
+    }
+  },
+  "assertion_kind": "factual_claim",
+  "stated_probability": null,
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-04-02T09:00:00Z"
+}

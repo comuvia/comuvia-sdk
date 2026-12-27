@@ -1,0 +1,33 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "art-notice-image",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "image/png",
+    "byte_length": 784,
+    "digest": "sha256:2357ba5d0128b85ff7d2e56ac2af830b3b910470cdefde085a51da7e60cc058b"
+  },
+  "content_schema": "png",
+  "origin": {
+    "name": "Fictional housing notice",
+    "locator": "https://example.org/page-evidence/"
+  },
+  "published_at": {
+    "date": "2031-06-01",
+    "precision": "day"
+  },
+  "retrieved_at": "2031-06-10T09:00:00Z",
+  "units": [
+    "not_applicable"
+  ],
+  "rights_reference": {
+    "unknown": "synthetic_no_rights_review"
+  },
+  "access": "public",
+  "locator": "https://example.org/page-evidence/notice-page-1.png",
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-06-10T09:00:00Z"
+}

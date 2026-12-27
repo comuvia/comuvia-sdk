@@ -1,0 +1,39 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "assessment",
+  "id": "check-rent",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "assertion": {
+    "record_type": "source_assertion",
+    "id": "stmt-rent",
+    "revision": 1,
+    "digest": "sha256:436a72dcd0304f035775360f6c3d681fdb61afe1eeadc91f4fb9b3d67d8889da"
+  },
+  "checker": "person:records-reviewer",
+  "evidence": [
+    {
+      "record_type": "source_assertion",
+      "id": "lease-rent",
+      "revision": 1,
+      "digest": "sha256:2e644c58663c66841086f58679db6280032a276a5c91337c8c6fab12cf49d3d2"
+    }
+  ],
+  "rubric": {
+    "id": "statement-against-exhibit",
+    "version": "1"
+  },
+  "verdict": "supported",
+  "checker_confidence": {
+    "unknown": "not_stated"
+  },
+  "coverage": {
+    "scope": "full",
+    "items_checked": 1,
+    "items_total": 1
+  },
+  "assessed_at": "2031-04-02T09:00:00Z",
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-04-02T09:00:00Z"
+}

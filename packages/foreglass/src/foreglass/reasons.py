@@ -35,3 +35,8 @@ NO_PINNED_QUESTION = "no_pinned_question"
 MALFORMED_LANE = "malformed_lane"
 RESOLUTION_RULE_WITHHELD = "resolution_rule_withheld"
 QUESTION_TEXT_VARIES = "question_text_varies"
+
+# Reading freshness and freeze-hold inspection (0.3.0).
+READING_HELD = "reading_held"
+READING_STALE = "reading_stale"
+OLDEST_LEG_STALE = "oldest_leg_stale"

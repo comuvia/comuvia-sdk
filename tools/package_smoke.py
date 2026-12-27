@@ -2,10 +2,11 @@
 
 Standard library only; Python 3.11+.
 
-    python -I tools/package_smoke.py build --out DIR [--find-links DIR]
+    python -I tools/package_smoke.py build --out DIR [--release VERSION] [--find-links DIR]
         Build the sdist and wheel of both packages with the release recipe in
         tools/build_release.py (the wheel is built from the sdist), build them a second
-        time to compare bytes, and inspect the contents and metadata.
+        time to compare bytes, and inspect the contents and metadata. --release names the
+        recipe directory release/<version>/ when the line is not comuvia's version.
 
     python -I tools/package_smoke.py check --dist DIR --work DIR
         Using the interpreter that runs this command, create a core-only and a core+client
@@ -81,12 +82,15 @@ REQUIRED_WHEEL = {
     "comuvia": [f"comuvia/schemas/v0_1/{f}" for f in SCHEMA_FILES]
     + ["comuvia/rules/binary-brier-v1/1.json", "comuvia/py.typed", "comuvia/types.py",
        "comuvia/builders.py", "comuvia/bundle.py", "comuvia/ots.py", "comuvia/cli.py",
-       "comuvia/store.py", "comuvia/evaluation.py", "comuvia/profiles/__init__.py",
+       "comuvia/store.py", "comuvia/evaluation.py", "comuvia/checks.py", "comuvia/profiles/__init__.py",
        "comuvia/profiles/dependencies.py", "comuvia/profiles/edition_review.py",
        "comuvia/profiles/citation_hygiene.py", "comuvia/profiles/amendment.py",
+       "comuvia/cleaning.py", "comuvia/rebuild.py", "comuvia/profiles/claim_support.py",
+       "comuvia/profiles/page_evidence.py",
+       "comuvia/report.py", "comuvia/export.py", "comuvia/commitments.py",
        f"comuvia-{VERSIONS['comuvia']}.dist-info/licenses/LICENSE"],
-    "foreglass": [f"foreglass/{m}.py" for m in ("client", "intake", "catalog", "normalize", "capabilities", "reasons")]
-    + [f"foreglass-{VERSIONS['foreglass']}.dist-info/licenses/LICENSE"],
+    "foreglass": [f"foreglass/{m}.py" for m in ("client", "intake", "catalog", "normalize", "capabilities", "reasons", "verify", "radar", "open_data", "cli")]
+    + ["foreglass/py.typed", f"foreglass-{VERSIONS['foreglass']}.dist-info/licenses/LICENSE"],
 }
 REQUIRED_SDIST = {
     "comuvia": [f"tests/vectors/{f}" for f in ("canonicalization.json", "identity.json", "records.json", "evaluation.json", "ots.json")]
@@ -94,7 +98,9 @@ REQUIRED_SDIST = {
     "foreglass": [f"tests/vectors/foreglass-ledger/{f}" for f in (
         "expected.json", "source/ledger.json", "source/ledger.json.ots", "source/ledger-archive-index.json",
         "source/fragility-latest.json")]
-    + ["LICENSE", "tests/test_transport.py", "tests/tls/test-ca.pem", "tests/tls/test-server.pem", "tests/tls/test-server-key.pem"],
+    + ["LICENSE", "src/foreglass/py.typed", "tests/vectors/ots.json", "tests/test_transport.py",
+       "tests/tls/test-ca.pem", "tests/tls/test-server.pem", "tests/tls/test-server-key.pem",
+       "tests/test_verify.py", "tests/sealed_record_fixture.py", "tests/test_radar_and_sloos.py"],
 }
 # Test-only libraries for the conformance command, pinned; never runtime dependencies.
 TEST_ONLY = ["jsonschema==4.26.0", "rfc8785==0.1.4"]
@@ -139,12 +145,17 @@ def run(cmd: list[str], **kwargs) -> subprocess.CompletedProcess:
 # ---------------------------------------------------------------------------- build
 
 
+_RECIPE = None
+
+
 def release_recipe():
-    """tools/build_release.py, loaded by path: ``python -I`` does not put this directory on sys.path."""
-    spec = importlib.util.spec_from_file_location("build_release", Path(__file__).resolve().with_name("build_release.py"))
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    """tools/build_release.py, loaded once by path: ``python -I`` does not put this directory on sys.path."""
+    global _RECIPE
+    if _RECIPE is None:
+        spec = importlib.util.spec_from_file_location("build_release", Path(__file__).resolve().with_name("build_release.py"))
+        _RECIPE = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(_RECIPE)
+    return _RECIPE
 
 
 def build_into(out: Path, find_links: str | None = None) -> dict[str, Path]:
@@ -261,11 +272,14 @@ def inspect_sdist(name: str, path: Path, markers: list[bytes]) -> dict:
 def command_build(args: argparse.Namespace) -> dict:
     out = outside_checkout(Path(args.out))
     require(not out.exists() or not any(out.iterdir()), f"output directory {out} is not empty")
+    recipe = release_recipe()
+    if args.release:
+        recipe.select_release(args.release)
     artifacts = build_into(out / "dist", args.find_links)
     markers = private_markers()
-    recipe = release_recipe()
     report: dict = {
         "recipe": "tools/build_release.py",
+        "release": recipe.VERSION,
         "source_date_epoch": recipe.SOURCE_DATE_EPOCH,
         "build_constraints_sha256": sha256_file(recipe.CONSTRAINTS),
         "artifacts": {},
@@ -516,6 +530,10 @@ def command_check(args: argparse.Namespace) -> dict:
                 "tutorial_j_bundle_and_selection.py",
                 "tutorial_k_citation_hygiene.py",
                 "tutorial_l_amendments.py",
+                "tutorial_m_affected_checks.py",
+                "tutorial_n_claim_support.py",
+                "tutorial_o_page_evidence.py",
+                "tutorial_p_rebuild.py",
             ]
             if "foreglass" in present:
                 names.append("tutorial_c_foreglass.py")
@@ -585,6 +603,7 @@ def main() -> int:
     build.add_argument("--out", required=True)
     build.add_argument("--no-rebuild", action="store_true", help="skip the second build and byte comparison")
     build.add_argument("--find-links", help="install the pinned build backend from this directory, not the index")
+    build.add_argument("--release", help="the release line, naming release/<version>/ (default: comuvia's source version)")
     for command in ("check", "conformance"):
         parsed = sub.add_parser(command)
         parsed.add_argument("--dist", required=True)

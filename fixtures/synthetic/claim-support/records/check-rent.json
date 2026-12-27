@@ -1,0 +1,54 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "assessment",
+  "id": "check-rent",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "assertion": {
+    "record_type": "source_assertion",
+    "id": "stmt-rent",
+    "revision": 1,
+    "digest": "sha256:131a824459d0bf062d4460249a35271d91cd624d4e2e5f50d3737f3abd273ba1"
+  },
+  "checker": "person:records-reviewer",
+  "evidence": [
+    {
+      "record_type": "source_assertion",
+      "id": "lease-rent",
+      "revision": 1,
+      "digest": "sha256:9d4718359ac5b6ae9cf7abddbff09027d6ec38fca547b0cf781809733040be3c"
+    }
+  ],
+  "rubric": {
+    "id": "statement-against-exhibit",
+    "version": "1"
+  },
+  "verdict": "supported",
+  "checker_confidence": {
+    "unknown": "not_stated"
+  },
+  "coverage": {
+    "scope": "full",
+    "items_checked": 1,
+    "items_total": 1
+  },
+  "assessed_at": "2031-05-06T09:00:00Z",
+  "extensions": {
+    "org.comuvia.claim-support/v1": {
+      "evidence_roles": [
+        {
+          "pin": {
+            "record_type": "source_assertion",
+            "id": "lease-rent",
+            "revision": 1,
+            "digest": "sha256:9d4718359ac5b6ae9cf7abddbff09027d6ec38fca547b0cf781809733040be3c"
+          },
+          "role": "supports"
+        }
+      ]
+    }
+  },
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-05-06T09:00:00Z"
+}

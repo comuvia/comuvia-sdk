@@ -1,0 +1,54 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-notice",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "document_page",
+  "locator": "https://example.org/page-evidence/snap-notice",
+  "language": "en",
+  "source_version": {
+    "unknown": "not_stated_on_the_page"
+  },
+  "source_published_at": {
+    "date": "2031-06-01",
+    "precision": "day"
+  },
+  "captured_at": "2031-06-10T09:00:00Z",
+  "captured_assets": [
+    "text",
+    "image"
+  ],
+  "not_captured": [
+    "layout"
+  ],
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "retained": true,
+    "byte_length": 185,
+    "digest": "sha256:b1d3ecc19a7f61a9969608b64f2f95642579200f12d42a110b9ad63421cad757"
+  },
+  "extensions": {
+    "org.comuvia.page-evidence/v1": {
+      "page": "1",
+      "file": {
+        "digest": "sha256:2775c40fec1dead1e025ead907e5f701dc2d591fb7147fb3c9a34903c5e98b18",
+        "page": 1
+      },
+      "image_digest": "sha256:2357ba5d0128b85ff7d2e56ac2af830b3b910470cdefde085a51da7e60cc058b",
+      "text": {
+        "method": "text_layer",
+        "tool": {
+          "name": "example-pdf-reader",
+          "version": "2.1"
+        },
+        "cleaning": "comuvia.text-cleaning/1",
+        "raw_digest": "sha256:071d7e9f37ac2d8666785c8963865fc40d856de9f5376f7509b385302d9b18d5"
+      },
+      "filing_state": "not_filed"
+    }
+  },
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-06-10T09:00:00Z"
+}

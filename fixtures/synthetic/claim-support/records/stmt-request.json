@@ -1,0 +1,48 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "source_assertion",
+  "id": "stmt-request",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource": {
+    "record_type": "resource_snapshot",
+    "id": "snap-letter",
+    "revision": 1,
+    "digest": "sha256:1c109fc10873d3821f59abb8b51e97bf0d9d12979178baa781e1b8f574d89903"
+  },
+  "attributed_to": {
+    "name": "T. Brook (fictional)",
+    "basis": "document_text"
+  },
+  "quote": {
+    "exact": "Please return my deposit.",
+    "verbatim": true,
+    "language": "en",
+    "translation": null
+  },
+  "selector": {
+    "text_quote": {
+      "exact": "Please return my deposit.",
+      "prefix": "",
+      "suffix": ""
+    },
+    "text_position": {
+      "start": 191,
+      "end": 216
+    },
+    "media_time": {
+      "unknown": "not_applicable",
+      "note": "text resource: it has no timeline"
+    }
+  },
+  "assertion_kind": "other",
+  "stated_probability": null,
+  "extensions": {
+    "org.comuvia.claim-support/v1": {
+      "basis": "request"
+    }
+  },
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-05-06T09:00:00Z"
+}

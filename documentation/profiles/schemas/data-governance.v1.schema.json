@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://comuvia.com/schemas/profiles/data-governance/v1.json",
+  "title": "org.comuvia.data-governance/v1 (paper-first extension schema)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile",
+    "classification",
+    "licence_id",
+    "terms_checked_at",
+    "permitted_uses",
+    "retention_until",
+    "origin_class"
+  ],
+  "properties": {
+    "profile": {
+      "type": "string",
+      "const": "data-governance/1"
+    },
+    "classification": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": ["public", "internal", "confidential", "regulated_pii_phi"]
+        },
+        { "$ref": "#/$defs/marker" }
+      ]
+    },
+    "licence_id": {
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        { "$ref": "#/$defs/marker" }
+      ]
+    },
+    "terms_checked_at": {
+      "anyOf": [
+        { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2}))?$" },
+        { "$ref": "#/$defs/marker" }
+      ]
+    },
+    "permitted_uses": {
+      "anyOf": [
+        {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "eval_only",
+              "rag_only",
+              "no_model_training",
+              "internal_analytics",
+              "public_redistribution"
+            ]
+          }
+        },
+        { "$ref": "#/$defs/marker" }
+      ]
+    },
+    "retention_until": {
+      "anyOf": [
+        { "type": "string", "const": "indefinite" },
+        { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2}))?$" },
+        { "$ref": "#/$defs/marker" }
+      ]
+    },
+    "origin_class": {
+      "anyOf": [
+        { "type": "string", "enum": ["human", "synthetic", "mixed"] },
+        { "$ref": "#/$defs/marker" }
+      ]
+    },
+    "intended_use": {
+      "type": "string",
+      "enum": ["model_training", "rag_retrieval", "evaluation", "analytics", "publication"]
+    },
+    "domain_category": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "creative_media_entertainment",
+            "global_economy_macro_research",
+            "scientific_editorial_provenance",
+            "general_software"
+          ]
+        },
+        { "$ref": "#/$defs/marker" }
+      ]
+    }
+  },
+  "$defs": {
+    "unknown_marker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unknown"],
+      "properties": {
+        "unknown": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "withheld_marker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["withheld"],
+      "properties": {
+        "withheld": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "marker": {
+      "anyOf": [
+        { "$ref": "#/$defs/unknown_marker" },
+        { "$ref": "#/$defs/withheld_marker" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "source_assertion",
+  "id": "lease-start",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource": {
+    "record_type": "resource_snapshot",
+    "id": "snap-lease-page-1",
+    "revision": 1,
+    "digest": "sha256:0ffd47354cad8d5299c8603a455b0920db228e4d8ec2eabf71ff15d01c6dc6e0"
+  },
+  "attributed_to": {
+    "name": "Lease agreement (fictional)",
+    "basis": "document_text"
+  },
+  "quote": {
+    "exact": "The term starts on 1 March 2030 and runs for 24 months.",
+    "verbatim": true,
+    "language": "en",
+    "translation": null
+  },
+  "selector": {
+    "text_quote": {
+      "exact": "The term starts on 1 March 2030 and runs for 24 months.",
+      "prefix": "",
+      "suffix": ""
+    },
+    "text_position": {
+      "start": 71,
+      "end": 126
+    },
+    "media_time": {
+      "unknown": "not_applicable",
+      "note": "text resource: it has no timeline"
+    }
+  },
+  "assertion_kind": "factual_claim",
+  "stated_probability": null,
+  "extensions": {
+    "org.comuvia.claim-support/v1": {
+      "facts": [
+        {
+          "label": "term_start",
+          "kind": "date",
+          "value": "2030-03-01",
+          "text": "1 March 2030"
+        },
+        {
+          "label": "term_length",
+          "kind": "number",
+          "value": "24",
+          "unit": "months",
+          "text": "24 months"
+        }
+      ]
+    }
+  },
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-05-06T09:00:00Z"
+}

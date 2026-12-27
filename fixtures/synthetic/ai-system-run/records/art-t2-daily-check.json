@@ -1,0 +1,57 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "art-t2-daily-check",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "application/json",
+    "byte_length": 58,
+    "digest": "sha256:b7976db6eb81e33731ba7eb65bc5330178f483dff07ded2e3ca711d03e264ca4"
+  },
+  "content_schema": "example.daily-check/1",
+  "origin": {
+    "name": "Synthetic T2 unattended quality check (fictional)",
+    "locator": "https://example.org/synthetic/ai-system-run/"
+  },
+  "published_at": {
+    "unknown": "not_published"
+  },
+  "retrieved_at": "2026-12-20T11:05:00Z",
+  "units": {
+    "unknown": "not_applicable",
+    "note": "quality gate receipt"
+  },
+  "rights_reference": "Original synthetic example content; Apache-2.0 with this repository.",
+  "access": "private",
+  "locator": "urn:example:ai-system-run:art-t2-daily-check:r1",
+  "extensions": {
+    "org.comuvia.ai-system-run/v1": {
+      "profile": "ai-system-run/1",
+      "model_id": "deterministic-pipeline/python-3.13",
+      "model_snapshot": {
+        "unknown": "not_applicable",
+        "note": "deterministic Python contract gate"
+      },
+      "prompt_digest": {
+        "unknown": "not_applicable",
+        "note": "no LLM prompt invoked"
+      },
+      "code_digest": "sha256:bf41abfa3bd652db9dc1cd8f1a4b67ca5ba1b1ada5164efe039aa9754d9a3f8a",
+      "tool_scope": {
+        "allowed_actions": [
+          "read_pinned_snapshots",
+          "write_staging_receipt"
+        ],
+        "network_access": "none"
+      },
+      "autonomy_tier": "T2",
+      "seed": 0,
+      "reproducibility_class": "bitwise",
+      "adaptation_mode": "fixed"
+    }
+  },
+  "recorded_by": "agent:daily-contract-runner",
+  "recorded_at": "2026-12-20T11:05:00Z"
+}

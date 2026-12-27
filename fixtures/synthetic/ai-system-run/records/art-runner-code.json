@@ -1,0 +1,31 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "art-runner-code",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "text/x-python; charset=utf-8",
+    "byte_length": 85,
+    "digest": "sha256:bf41abfa3bd652db9dc1cd8f1a4b67ca5ba1b1ada5164efe039aa9754d9a3f8a"
+  },
+  "content_schema": "example.python-script/1",
+  "origin": {
+    "name": "Synthetic pipeline repository (fictional)",
+    "locator": "https://example.org/synthetic/ai-system-run/"
+  },
+  "published_at": {
+    "unknown": "not_published"
+  },
+  "retrieved_at": "2026-12-20T11:01:00Z",
+  "units": {
+    "unknown": "not_applicable",
+    "note": "source code artifact"
+  },
+  "rights_reference": "Original synthetic example content; Apache-2.0 with this repository.",
+  "access": "private",
+  "locator": "urn:example:ai-system-run:art-runner-code:r1",
+  "recorded_by": "fixture:ai-governance",
+  "recorded_at": "2026-12-20T11:01:00Z"
+}

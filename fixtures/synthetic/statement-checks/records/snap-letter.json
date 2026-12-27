@@ -1,0 +1,34 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-letter",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "document_page",
+  "locator": "https://example.org/statement-checks/snap-letter",
+  "language": "en",
+  "source_version": {
+    "unknown": "not_stated_on_the_page"
+  },
+  "source_published_at": {
+    "date": "2031-04-01",
+    "precision": "day"
+  },
+  "captured_at": "2031-04-02T09:00:00Z",
+  "captured_assets": [
+    "text"
+  ],
+  "not_captured": [
+    "images",
+    "layout"
+  ],
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "retained": true,
+    "byte_length": 195,
+    "digest": "sha256:6cc5eb1064d8929a868998d0883d20728c6e43821c77cb118c998e186741ceb7"
+  },
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-04-02T09:00:00Z"
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-notice-redacted",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "document_page",
+  "locator": "https://example.org/page-evidence/snap-notice-redacted",
+  "language": "en",
+  "source_version": {
+    "unknown": "not_stated_on_the_page"
+  },
+  "source_published_at": {
+    "date": "2031-06-01",
+    "precision": "day"
+  },
+  "captured_at": "2031-06-10T09:00:00Z",
+  "captured_assets": [
+    "text",
+    "image"
+  ],
+  "not_captured": [
+    "layout"
+  ],
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "retained": true,
+    "byte_length": 167,
+    "digest": "sha256:983b804a64e60119e8d8aa4c03c61cede8c298f00b87cfbb2d1c284a872e5346"
+  },
+  "extensions": {
+    "org.comuvia.page-evidence/v1": {
+      "page": "1",
+      "text": {
+        "method": "transcription",
+        "tool": {
+          "name": "person:records-clerk",
+          "version": "1"
+        }
+      },
+      "filing_state": "filed",
+      "redacted_copy_of": {
+        "record_type": "resource_snapshot",
+        "id": "snap-notice",
+        "revision": 1,
+        "digest": "sha256:2315a4aa054ce5b5260496517058cbce0e46495d1a389e8ef6819576c5c0c70d"
+      }
+    }
+  },
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-06-10T09:00:00Z"
+}

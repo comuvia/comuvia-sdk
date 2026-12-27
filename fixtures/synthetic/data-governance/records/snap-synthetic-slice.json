@@ -1,0 +1,44 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-synthetic-slice",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "dataset_file",
+  "locator": "https://example.org/synthetic/data-governance/synthetic-slice.json",
+  "language": "en",
+  "source_version": "v1",
+  "source_published_at": {
+    "date": "2026-12-15",
+    "precision": "day"
+  },
+  "captured_at": "2026-12-20T10:05:00Z",
+  "captured_assets": [
+    "json_bytes"
+  ],
+  "not_captured": [],
+  "content": {
+    "media_type": "application/json",
+    "retained": true,
+    "byte_length": 87,
+    "digest": "sha256:7bfb099b637073463ab885996380e17e32be2de7be179375b6768d334309322a"
+  },
+  "extensions": {
+    "org.comuvia.data-governance/v1": {
+      "profile": "data-governance/1",
+      "classification": "internal",
+      "licence_id": "LicenseRef-Example-Eval-Only",
+      "terms_checked_at": "2026-12-19T14:30:00Z",
+      "permitted_uses": [
+        "eval_only",
+        "no_model_training",
+        "rag_only"
+      ],
+      "retention_until": "2027-12-31",
+      "origin_class": "synthetic"
+    }
+  },
+  "recorded_by": "fixture:governance-desk",
+  "recorded_at": "2026-12-20T10:05:00Z"
+}

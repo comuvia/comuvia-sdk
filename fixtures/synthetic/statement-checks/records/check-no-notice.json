@@ -1,0 +1,39 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "assessment",
+  "id": "check-no-notice",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "assertion": {
+    "record_type": "source_assertion",
+    "id": "stmt-no-notice",
+    "revision": 1,
+    "digest": "sha256:9f6ff5d1569cbcc97619563d9e003c05a2aca8ec098efa1ab7cb777039500584"
+  },
+  "checker": "person:records-reviewer",
+  "evidence": [
+    {
+      "record_type": "source_assertion",
+      "id": "stmt-no-notice",
+      "revision": 1,
+      "digest": "sha256:9f6ff5d1569cbcc97619563d9e003c05a2aca8ec098efa1ab7cb777039500584"
+    }
+  ],
+  "rubric": {
+    "id": "statement-against-exhibit",
+    "version": "1"
+  },
+  "verdict": "insufficient_evidence",
+  "checker_confidence": {
+    "unknown": "not_stated"
+  },
+  "coverage": {
+    "scope": "full",
+    "items_checked": 1,
+    "items_total": 1
+  },
+  "assessed_at": "2031-04-02T09:00:00Z",
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-04-02T09:00:00Z"
+}

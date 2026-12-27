@@ -1,12 +1,13 @@
 """Build and check the release distributions with the fixed recipe in release/<version>/BUILD.md.
 
 Standard library only; Python 3.11+. Run from a checkout of the public repository. Each
-package's version is its source ``__version__``; ``<version>`` is comuvia's, which names the
-recipe directory.
+package's version is its source ``__version__``; ``<version>`` names the recipe directory
+``release/<version>/``. It is comuvia's version unless ``--release`` names the other package's
+(a release line of one package, such as foreglass 0.2.0 beside the published comuvia 0.1.1).
 
-    python -I tools/build_release.py build --out dist-release/<version> [--find-links <dir>]
-    python -I tools/build_release.py check dist-release/<version>
-    python -I tools/build_release.py wheel-from-sdist <verified sdist> --out <empty dir> [--find-links <dir>]
+    python -I tools/build_release.py build --out dist-release/<version> [--release <version>] [--find-links <dir>]
+    python -I tools/build_release.py check dist-release/<version> [--release <version>]
+    python -I tools/build_release.py wheel-from-sdist <verified sdist> --out <empty dir> [--release <version>] [--find-links <dir>]
 
 ``build`` installs the build backend pinned by hash in ``release/<version>/build-constraints.txt``
 (flit_core 3.12.0) into a fresh virtual environment, then calls its PEP 517 hooks directly:
@@ -51,11 +52,46 @@ def source_version(name: str) -> str:
 
 
 VERSIONS = {name: source_version(name) for name in PACKAGES}
-VERSION = VERSIONS["comuvia"]  # the release line: its recipe directory is release/<comuvia version>
-RELEASE = REPO / "release" / VERSION
-CONSTRAINTS = RELEASE / "build-constraints.txt"
-APPROVED = RELEASE / "SHA256SUMS"
+VERSION = RELEASE = CONSTRAINTS = APPROVED = None  # set by select_release
 SOURCE_DATE_EPOCH = "1767225600"
+
+
+def resolve_release_dir(spec: str, *, repo: Path = REPO, versions: dict[str, str] | None = None) -> tuple[str, Path]:
+    """Resolve a release line selector to ``(release_id, release_dir)``.
+
+    Accepts either a package-namespaced ``<package>-<version>`` (e.g. ``comuvia-0.2.0`` ->
+    ``release/comuvia-0.2.0/``) or a legacy bare ``<version>`` (e.g. ``0.1.6`` ->
+    ``release/0.1.6/``, falling back to ``release/<package>-<version>/`` when uniquely matched).
+    """
+    ver_map = VERSIONS if versions is None else versions
+    if "-" in spec:
+        pkg, ver = spec.split("-", 1)
+        if pkg not in ver_map:
+            raise SystemExit(f"{spec!r}: unknown package {pkg!r} (expected one of {sorted(ver_map)})")
+        if ver != ver_map[pkg]:
+            raise SystemExit(f"{spec!r}: {pkg} source version is {ver_map[pkg]}, not {ver}")
+        return spec, repo / "release" / spec
+    matching_pkgs = [pkg for pkg, ver in ver_map.items() if ver == spec]
+    if not matching_pkgs:
+        raise SystemExit(f"{spec} is not the source version of any package ({ver_map})")
+    legacy = repo / "release" / spec
+    if legacy.is_dir() or len(matching_pkgs) != 1:
+        return spec, legacy
+    namespaced = repo / "release" / f"{matching_pkgs[0]}-{spec}"
+    if namespaced.is_dir():
+        return f"{matching_pkgs[0]}-{spec}", namespaced
+    return spec, legacy
+
+
+def select_release(spec: str) -> None:
+    """Name the release line: ``release/<version>/`` or ``release/<package>-<version>/``."""
+    global VERSION, RELEASE, CONSTRAINTS, APPROVED
+    VERSION, RELEASE = resolve_release_dir(spec)
+    CONSTRAINTS = RELEASE / "build-constraints.txt"
+    APPROVED = RELEASE / "SHA256SUMS"
+
+
+select_release(VERSIONS["comuvia"])  # the default release line
 
 HOOKS = r"""
 import os, sys, tarfile, tempfile, zipfile
@@ -224,7 +260,11 @@ def main() -> int:
     w.add_argument("sdist")
     w.add_argument("--out", required=True)
     w.add_argument("--find-links", help="install the pinned backend from this directory instead of the index")
+    for command in (b, c, w):
+        command.add_argument("--release", help="the release line, naming release/<version>/ (default: comuvia's source version)")
     args = parser.parse_args()
+    if args.release:
+        select_release(args.release)
     if args.command == "build":
         for f in build(Path(args.out).resolve(), args.find_links):
             print(f"{f['sha256']}  {f['name']}")

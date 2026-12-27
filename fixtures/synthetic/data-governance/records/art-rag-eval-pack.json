@@ -1,0 +1,80 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "art-rag-eval-pack",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "application/json",
+    "byte_length": 86,
+    "digest": "sha256:7a46b04c945b6981fbc0ce4959eee99486ac756cc5af4fa345f31835882d0226"
+  },
+  "content_schema": "example.rag-eval-pack/1",
+  "origin": {
+    "name": "Synthetic evaluation pack builder (fictional)",
+    "locator": "https://example.org/synthetic/data-governance/"
+  },
+  "published_at": {
+    "unknown": "not_published",
+    "note": "internal evaluation bundle"
+  },
+  "retrieved_at": "2026-12-20T10:10:00Z",
+  "units": {
+    "unknown": "not_applicable",
+    "note": "structured JSON evaluation pack"
+  },
+  "rights_reference": "Original synthetic example content; Apache-2.0 with this repository.",
+  "access": "private",
+  "locator": "urn:example:data-governance:art-rag-eval-pack:r1",
+  "extensions": {
+    "org.comuvia.dependencies/v1": {
+      "value_origin": "derived",
+      "meaning": {
+        "measure": "net_tightening_pct_rag_eval",
+        "unit": "percent",
+        "period": "2026Q3-2026Q4",
+        "geography": "synthetic-north"
+      },
+      "coverage": "complete",
+      "depends_on": [
+        {
+          "role": "data_input",
+          "pin": {
+            "record_type": "resource_snapshot",
+            "id": "snap-public-survey",
+            "revision": 1,
+            "digest": "sha256:7ef76c21d040e85ed95faa77e61aebeba98a3ecd72d47eb2076c76a2a619e0e9"
+          },
+          "selection": "all rows"
+        },
+        {
+          "role": "data_input",
+          "pin": {
+            "record_type": "resource_snapshot",
+            "id": "snap-synthetic-slice",
+            "revision": 1,
+            "digest": "sha256:aafc3c8a31c81fc5a39d4a2900a6108a75d8f27655e5d9115349919fc7cc8541"
+          },
+          "selection": "synthetic stress slice"
+        }
+      ]
+    },
+    "org.comuvia.data-governance/v1": {
+      "profile": "data-governance/1",
+      "classification": "internal",
+      "licence_id": "LicenseRef-Example-Internal-Eval",
+      "terms_checked_at": "2026-12-20",
+      "permitted_uses": [
+        "eval_only",
+        "no_model_training"
+      ],
+      "retention_until": "2027-12-31",
+      "origin_class": "mixed",
+      "intended_use": "evaluation",
+      "domain_category": "global_economy_macro_research"
+    }
+  },
+  "recorded_by": "fixture:governance-desk",
+  "recorded_at": "2026-12-20T10:10:00Z"
+}

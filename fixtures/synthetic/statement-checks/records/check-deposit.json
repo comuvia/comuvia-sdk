@@ -1,0 +1,39 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "assessment",
+  "id": "check-deposit",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "assertion": {
+    "record_type": "source_assertion",
+    "id": "stmt-deposit",
+    "revision": 1,
+    "digest": "sha256:75b97f60e823473a2bfc7f6956f403c2289f21bfc93a70f50356c5e389540491"
+  },
+  "checker": "person:records-reviewer",
+  "evidence": [
+    {
+      "record_type": "source_assertion",
+      "id": "lease-deposit",
+      "revision": 1,
+      "digest": "sha256:c32e6586ae23a2ef4ad586d6b2099e838bb9317cdf08ab0d742ef3504a014052"
+    }
+  ],
+  "rubric": {
+    "id": "statement-against-exhibit",
+    "version": "1"
+  },
+  "verdict": "supported",
+  "checker_confidence": {
+    "unknown": "not_stated"
+  },
+  "coverage": {
+    "scope": "full",
+    "items_checked": 1,
+    "items_total": 1
+  },
+  "assessed_at": "2031-04-02T09:00:00Z",
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-04-02T09:00:00Z"
+}

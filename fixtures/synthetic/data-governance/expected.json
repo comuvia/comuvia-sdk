@@ -1,0 +1,36 @@
+{
+  "fixture": "data-governance",
+  "status": "paper_first_sample",
+  "note": "Synthetic B-104 sample for org.comuvia.data-governance/v1 outside packages/comuvia/src/. Technical control evidence only; never legal advice.",
+  "content_identity": [
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-public-survey",
+        "revision": 1
+      },
+      "digest": "sha256:977ba7c51d7ec136d5970485c207121af43b0653544f9a0f3495b4f124bbe79e"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-synthetic-slice",
+        "revision": 1
+      },
+      "digest": "sha256:7bfb099b637073463ab885996380e17e32be2de7be179375b6768d334309322a"
+    },
+    {
+      "record": {
+        "record_type": "artifact_descriptor",
+        "id": "art-rag-eval-pack",
+        "revision": 1
+      },
+      "digest": "sha256:7a46b04c945b6981fbc0ce4959eee99486ac756cc5af4fa345f31835882d0226"
+    }
+  ],
+  "record_digests": {
+    "resource_snapshot/snap-public-survey/r1": "sha256:7ef76c21d040e85ed95faa77e61aebeba98a3ecd72d47eb2076c76a2a619e0e9",
+    "resource_snapshot/snap-synthetic-slice/r1": "sha256:aafc3c8a31c81fc5a39d4a2900a6108a75d8f27655e5d9115349919fc7cc8541",
+    "artifact_descriptor/art-rag-eval-pack/r1": "sha256:c2cc1b1a150073f490c0f829531175495181b54b3d3922664eb0846c4f512e01"
+  }
+}

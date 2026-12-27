@@ -4,7 +4,9 @@ import json
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 
+import comuvia
 from comuvia import RefusalError
 
 import foreglass
@@ -68,8 +70,11 @@ def codes(action):
 
 class ReaderRules(unittest.TestCase):
     def test_import_and_construction_make_no_request(self):
+        # Still -I: the probe imports comuvia and foreglass from where this process did (a source tree or an installed environment).
+        roots = list(dict.fromkeys(str(Path(m.__file__).resolve().parents[1]) for m in (comuvia, foreglass)))
         probe = (
             "import sys\n"
+            f"sys.path[:0] = {roots!r}\n"
             "events = []\n"
             "sys.addaudithook(lambda e, a: events.append(e) if e.startswith(('socket.', 'urllib.', 'http.')) else None)\n"
             "import foreglass\n"
@@ -201,11 +206,43 @@ class ReaderRules(unittest.TestCase):
         for name in ("../ledger.json", "a/b.json", "", None):
             self.assertEqual(codes(lambda: reader.fetch_archive_file({**entry, "file": name})), {"invalid_archive_entry"})
 
+    def test_expanded_public_artifacts_and_fetch_record(self):
+        expected = {
+            "radar_state": "https://foreglass.ai/radar/data/radar_state.json",
+            "open_data_catalog": "https://foreglass.ai/open-data/catalog.json",
+            "open_data_fed_sloos": "https://foreglass.ai/open-data/us-fed-sloos-bank-lending-standards-pit.json",
+            "open_data_minsky_keen": "https://foreglass.ai/open-data/us-minsky-keen-macro-dynamics-cube.json",
+            "open_data_bi_cube": "https://foreglass.ai/open-data/us-bi-olap-tidy-macro-cube.json",
+            "record_index": "https://foreglass.ai/record/index.json",
+            "vulnerability_evidence": "https://foreglass.ai/education/vulnerability-evidence.json",
+            "debt_composition": "https://foreglass.ai/education/debt-composition-observations.json",
+            "feed": "https://foreglass.ai/feed.xml",
+        }
+        reader, transport, _ = client([ok(b"{}") for _ in range(len(expected) + 2)])
+        for role, url in expected.items():
+            self.assertEqual(reader.url_for(role), url)
+            art = reader.fetch(role)
+            self.assertEqual(art.role, role)
+
+        rec = reader.fetch_record("2026-12", kind="record")
+        self.assertEqual(rec.role, "record_record:2026-12")
+        self.assertEqual(transport.requests[-1]["url"], "https://foreglass.ai/record/2026-12/record.json")
+
+        pub = reader.fetch_record("2026-12", kind="issue_public")
+        self.assertEqual(pub.role, "record_issue_public:2026-12")
+        self.assertEqual(transport.requests[-1]["url"], "https://foreglass.ai/record/2026-12/issue.public.json")
+
+        for bad_month in ("2026-00", "2026-13", "../2026-12", "2026-12/x", "", None):
+            self.assertEqual(codes(lambda m=bad_month: reader.fetch_record(m)), {"unknown_artifact"})
+        self.assertEqual(codes(lambda: reader.fetch_record("2026-12", kind="other")), {"unknown_artifact"})
+
     def test_capabilities_are_truthful(self):
         caps = foreglass.capabilities()
         self.assertEqual(set(caps["unsupported"]) >= {"custom_execution", "mcp", "submission", "outcome_normalization"}, True)
+        self.assertIn("radar_state", caps["implemented"])
+        self.assertIn("open_data_fed_sloos", caps["implemented"])
         public = {name for name in dir(PublicClient) if not name.startswith("_")}
-        self.assertEqual(public, {"fetch", "fetch_archive_file", "fetch_bundle", "url_for"})
+        self.assertEqual(public, {"fetch", "fetch_archive_file", "fetch_bundle", "fetch_record", "url_for"})
         for name in dir(foreglass):
             self.assertFalse(any(word in name.lower() for word in ("submit", "upload", "execute", "mcp")), name)
         json.dumps(caps)

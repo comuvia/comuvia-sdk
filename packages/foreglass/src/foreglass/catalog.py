@@ -10,18 +10,36 @@ probabilities.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import date
 from types import MappingProxyType
 
-from comuvia import parse_json
+from comuvia import Issue, RefusalError, parse_json
 
-KNOWN_TOP_LEVEL_FIELDS = frozenset({"_schema", "tier", "built", "registry_schema", "seal", "counts", "lanes", "commitments"})
+from . import reasons
+from .client import Artifact
+
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
+_HELD_READING_STATUSES = frozenset({"held", "paused", "archived", "expired"})
+
+
+def _parse_iso_date(value: object) -> date | None:
+    if not isinstance(value, str) or not _ISO_DATE.match(value):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+KNOWN_TOP_LEVEL_FIELDS = frozenset({"_schema", "tier", "built", "registry_schema", "seal", "counts", "counts_basis", "lanes", "commitments"})
+KNOWN_COMMITMENT_FIELDS = frozenset({"id", "core_sha256", "held_commitment", "sealed_at"})
 KNOWN_LANE_FIELDS = frozenset({
     "id", "metric", "due", "predShort", "predFull", "kind", "arm", "status", "naive_value", "scope", "sha",
     "statement", "source", "criteria", "qid", "sealed_at", "prompt_version", "val", "lo", "hi", "model", "unit",
     "gkey", "obsKey", "marker", "arm_label", "validation_status", "core_sha256", "validation_card_url", "caveat",
-    "caveat_id", "withheld_fields",
+    "caveat_id", "withheld_fields", "held_commitment", "seal_reveal",
 })
 # Keys expected once grading begins; recognized, but normalizing outcomes is unsupported in 0.1.
 OUTCOME_FIELD_NAMES = frozenset({
@@ -46,6 +64,9 @@ FIELD_MEANINGS = MappingProxyType({
     "caveat_id": "provider caveat code, e.g. crisis-hazard-model-conditional or outcome-published-before-seal",
     "withheld_fields": "fields the provider withheld from the public lane",
     "naive_value": "a provider baseline value; never a probability",
+    "counts_basis": "how counts.included relates to the lanes published in full",
+    "held_commitment": "salted SHA-256 commitment under recipe comuvia.held-lane-commitment/v2 published while a lane is held",
+    "seal_reveal": "released salt and canonical core JSON string for recomputing a lane's held_commitment",
 })
 
 
@@ -175,7 +196,7 @@ class LaneCatalog:
 
 @dataclass(frozen=True)
 class Reading:
-    """An index reading (e.g. fragility ``latest.json``). Never a forecast or a probability."""
+    """A macroeconomic / market-conditions index reading (e.g. ``latest.json``). Never a forecast or a probability."""
 
     kind: str
     date: str | None
@@ -184,6 +205,36 @@ class Reading:
     raw: Mapping = field(repr=False)
     is_forecast: bool = False
     probability: None = None
+    levels: Mapping | None = None
+    regime: str | None = None
+    provisional: bool | None = None
+    oldest_leg_through: str | None = None
+    leg_freshness: tuple[Mapping, ...] = ()
+    staleness: Mapping | None = None
+    status: str | None = None
+
+
+@dataclass(frozen=True)
+class ReadingFreshness:
+    """Offline freshness, oldest-leg carry, and freeze-hold check for a ``Reading`` artifact."""
+
+    ok: bool
+    as_of_date: str
+    reading_date: str | None
+    reading_age_days: int | None
+    oldest_leg_through: str | None
+    oldest_leg_age_days: int | None
+    is_held: bool
+    status: str | None
+    issues: tuple[Issue, ...] = ()
+
+
+def _freeze_value(value):
+    if isinstance(value, Mapping):
+        return MappingProxyType({k: _freeze_value(v) for k, v in value.items()})
+    if isinstance(value, list):
+        return tuple(_freeze_value(v) for v in value)
+    return value
 
 
 def _caveats(value, found: list[str]) -> None:
@@ -199,16 +250,161 @@ def _caveats(value, found: list[str]) -> None:
             _caveats(item, found)
 
 
-def read_reading(data: bytes, *, kind: str = "fragility_index_reading") -> Reading:
-    """Type a reading artifact, keeping every caveat verbatim."""
-    document = parse_json(data)
+def read_reading(data: bytes | Artifact, *, kind: str = "fragility_index_reading") -> Reading:
+    """Type a reading artifact, keeping caveats, ``levels``, ``leg_freshness``, ``staleness`` and ``status`` verbatim."""
+    raw_bytes = data.data if isinstance(data, Artifact) else bytes(data)
+    document = parse_json(raw_bytes)
     caveats: list[str] = []
     _caveats(document, caveats)
-    reading = document.get("reading") if isinstance(document, Mapping) else None
+    if not isinstance(document, Mapping):
+        return Reading(kind=kind, date=None, reading=None, caveats=tuple(caveats), raw=MappingProxyType({}))
+    reading = document.get("reading")
+    raw_levels = document.get("levels")
+    raw_staleness = document.get("staleness")
+    raw_legs = document.get("leg_freshness")
+    legs = (
+        tuple(_freeze_value(dict(item)) for item in raw_legs if isinstance(item, Mapping))
+        if isinstance(raw_legs, list)
+        else ()
+    )
+    leg_dates = [
+        item["through"]
+        for item in legs
+        if isinstance(item.get("through"), str) and _parse_iso_date(item["through"]) is not None
+    ]
+    declared_oldest = (
+        raw_staleness.get("oldest_leg_through")
+        if isinstance(raw_staleness, Mapping) and isinstance(raw_staleness.get("oldest_leg_through"), str)
+        else None
+    )
+    candidate_oldest = [d for d in ([declared_oldest] if declared_oldest is not None else []) + leg_dates if d]
+    oldest_leg = min(candidate_oldest) if candidate_oldest else declared_oldest
+    raw_status = document.get("status")
+    status = raw_status if isinstance(raw_status, str) else ("held" if document.get("held") is True else None)
+    provisional = document.get("provisional")
+    regime = document.get("regime")
     return Reading(
         kind=kind,
-        date=document.get("date") if isinstance(document, Mapping) else None,
+        date=document.get("date") if isinstance(document.get("date"), str) else None,
         reading=reading if isinstance(reading, (int, float)) and not isinstance(reading, bool) else None,
         caveats=tuple(caveats),
-        raw=MappingProxyType(dict(document)) if isinstance(document, Mapping) else MappingProxyType({}),
+        raw=_freeze_value(dict(document)),
+        levels=_freeze_value(raw_levels) if isinstance(raw_levels, Mapping) else None,
+        regime=regime if isinstance(regime, str) else None,
+        provisional=provisional if isinstance(provisional, bool) else None,
+        oldest_leg_through=oldest_leg,
+        leg_freshness=legs,
+        staleness=_freeze_value(raw_staleness) if isinstance(raw_staleness, Mapping) else None,
+        status=status,
+    )
+
+
+def check_reading_freshness(
+    data_or_reading: bytes | Artifact | Reading,
+    *,
+    as_of_date: str,
+    max_reading_age_days: int | None = None,
+    max_oldest_leg_age_days: int | None = None,
+) -> ReadingFreshness:
+    """Verify offline that a reading is not held/paused, future-dated, or older than ``as_of_date`` bounds.
+
+    Detects when an HTTP 200 response serves a stale blob, baked fallback, held archive notice,
+    or carried oldest leg (e.g. lagged quarterly valuation) exceeding the caller's age threshold.
+    """
+    as_of = _parse_iso_date(as_of_date)
+    if as_of is None:
+        raise ValueError("as_of_date must be a valid YYYY-MM-DD calendar date")
+    for label, bound in (("max_reading_age_days", max_reading_age_days), ("max_oldest_leg_age_days", max_oldest_leg_age_days)):
+        if bound is not None and (not isinstance(bound, int) or isinstance(bound, bool) or bound < 0):
+            raise ValueError(f"{label} must be a non-negative integer when supplied")
+
+    if isinstance(data_or_reading, Reading):
+        reading = data_or_reading
+    else:
+        try:
+            reading = read_reading(data_or_reading)
+        except RefusalError as error:
+            codes = ", ".join(sorted(error.codes))
+            return ReadingFreshness(
+                ok=False,
+                as_of_date=as_of_date,
+                reading_date=None,
+                reading_age_days=None,
+                oldest_leg_through=None,
+                oldest_leg_age_days=None,
+                is_held=False,
+                status=None,
+                issues=(Issue("", reasons.PARSE_REFUSED, f"strict parser refused reading ({codes})"),),
+            )
+
+    issues: list[Issue] = []
+    status_norm = reading.status.lower() if isinstance(reading.status, str) else None
+    is_held = bool(reading.raw.get("held") is True or (status_norm in _HELD_READING_STATUSES))
+    if is_held:
+        issues.append(
+            Issue("/status", reasons.READING_HELD, f"reading is marked {reading.status or 'held'!r} and is not an active current reading")
+        )
+
+    r_date = _parse_iso_date(reading.date)
+    reading_age_days: int | None = None
+    if r_date is None:
+        issues.append(Issue("/date", reasons.SCHEMA_MISMATCH, f"reading requires a valid YYYY-MM-DD date, found {reading.date!r}"))
+    else:
+        reading_age_days = (as_of - r_date).days
+        if reading_age_days < 0:
+            issues.append(Issue("/date", reasons.SCHEMA_MISMATCH, f"future reading date {reading.date} exceeds as_of_date {as_of_date}"))
+        elif max_reading_age_days is not None and reading_age_days > max_reading_age_days:
+            issues.append(
+                Issue(
+                    "/date",
+                    reasons.READING_STALE,
+                    f"reading date {reading.date} is {reading_age_days} days old as of {as_of_date} (limit {max_reading_age_days})",
+                )
+            )
+
+    oldest_leg = reading.oldest_leg_through
+    oldest_leg_age_days: int | None = None
+    if oldest_leg is not None:
+        leg_date = _parse_iso_date(oldest_leg)
+        if leg_date is None:
+            issues.append(
+                Issue("/staleness/oldest_leg_through", reasons.SCHEMA_MISMATCH, f"malformed oldest_leg_through {oldest_leg!r}")
+            )
+        else:
+            oldest_leg_age_days = (as_of - leg_date).days
+            if oldest_leg_age_days < 0:
+                issues.append(
+                    Issue(
+                        "/staleness/oldest_leg_through",
+                        reasons.SCHEMA_MISMATCH,
+                        f"future oldest_leg_through {oldest_leg} exceeds as_of_date {as_of_date}",
+                    )
+                )
+            elif max_oldest_leg_age_days is not None and oldest_leg_age_days > max_oldest_leg_age_days:
+                issues.append(
+                    Issue(
+                        "/staleness/oldest_leg_through",
+                        reasons.OLDEST_LEG_STALE,
+                        f"oldest leg {oldest_leg} is {oldest_leg_age_days} days old as of {as_of_date} (limit {max_oldest_leg_age_days})",
+                    )
+                )
+    elif max_oldest_leg_age_days is not None:
+        issues.append(
+            Issue(
+                "/staleness/oldest_leg_through",
+                reasons.OLDEST_LEG_STALE,
+                "max_oldest_leg_age_days specified, but reading declares neither staleness.oldest_leg_through nor leg_freshness",
+            )
+        )
+
+    return ReadingFreshness(
+        ok=not issues,
+        as_of_date=as_of_date,
+        reading_date=reading.date,
+        reading_age_days=reading_age_days,
+        oldest_leg_through=oldest_leg,
+        oldest_leg_age_days=oldest_leg_age_days,
+        is_held=is_held,
+        status=reading.status,
+        issues=tuple(issues),
     )

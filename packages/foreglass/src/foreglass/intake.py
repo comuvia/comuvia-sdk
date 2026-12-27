@@ -29,7 +29,7 @@ from pathlib import Path
 from comuvia import Issue, RefusalError, canonicalize, parse_json
 
 from . import reasons
-from .catalog import KNOWN_LANE_FIELDS, KNOWN_TOP_LEVEL_FIELDS, OUTCOME_FIELD_NAMES
+from .catalog import KNOWN_COMMITMENT_FIELDS, KNOWN_LANE_FIELDS, KNOWN_TOP_LEVEL_FIELDS, OUTCOME_FIELD_NAMES
 from .client import Artifact
 
 ARCHIVE_FORMAT = "foreglass-snapshots/1"
@@ -83,7 +83,7 @@ def _fsync_write(path: Path, data: bytes) -> None:
 
 
 def drift_findings(ledger: Mapping) -> list[Finding]:
-    """Unknown top-level or lane fields (not fatal), and outcome keys (unsupported in 0.1)."""
+    """Unknown top-level, lane or commitment fields (not fatal), and outcome keys (unsupported in 0.1)."""
     findings = [Finding(reasons.UNRECOGNIZED_PROVIDER_FIELD, "ledger", k) for k in ledger if k not in KNOWN_TOP_LEVEL_FIELDS]
     for lane in ledger.get("lanes", []) if isinstance(ledger.get("lanes"), list) else []:
         if not isinstance(lane, Mapping):
@@ -93,6 +93,13 @@ def drift_findings(ledger: Mapping) -> list[Finding]:
             if key in OUTCOME_FIELD_NAMES:
                 findings.append(Finding(reasons.OUTCOME_NORMALIZATION_UNSUPPORTED, where, key))
             elif key not in KNOWN_LANE_FIELDS:
+                findings.append(Finding(reasons.UNRECOGNIZED_PROVIDER_FIELD, where, key))
+    for row in ledger.get("commitments", []) if isinstance(ledger.get("commitments"), list) else []:
+        if not isinstance(row, Mapping):
+            continue
+        where = f"commitment:{row.get('id')}"
+        for key in row:
+            if key not in KNOWN_COMMITMENT_FIELDS:
                 findings.append(Finding(reasons.UNRECOGNIZED_PROVIDER_FIELD, where, key))
     return findings
 

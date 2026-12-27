@@ -1,0 +1,60 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "artifact_descriptor",
+  "id": "art-release-summary",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "byte_length": 96,
+    "digest": "sha256:a967f219add683eb9e636a9e5fd98448886dfc75f610a74b431cd65748579b79"
+  },
+  "content_schema": "example.release-summary/1",
+  "origin": {
+    "name": "Synthetic T3 human-approved release summary (fictional)",
+    "locator": "https://example.org/synthetic/ai-system-run/"
+  },
+  "published_at": "2026-12-20T11:15:00Z",
+  "retrieved_at": "2026-12-20T11:15:00Z",
+  "units": {
+    "unknown": "not_applicable",
+    "note": "plain text summary"
+  },
+  "rights_reference": "Original synthetic example content; Apache-2.0 with this repository.",
+  "access": "public",
+  "locator": "urn:example:ai-system-run:art-release-summary:r1",
+  "extensions": {
+    "org.comuvia.ai-system-run/v1": {
+      "profile": "ai-system-run/1",
+      "model_id": "example-open-weights/instruct-8b",
+      "model_snapshot": "git-tree:0123456789abcdef0123456789abcdef01234567",
+      "prompt_digest": "sha256:0ccce380c37576b465a8bead34df51bc43a2dab0d97ebf0d796ba6683353e65a",
+      "prompt_snapshot": {
+        "record_type": "resource_snapshot",
+        "id": "snap-prompt-template",
+        "revision": 1,
+        "digest": "sha256:cdbfd2c2235544b6c6a26f91be34fd8aa510d2ef61961bf9a1080491e8a05ba9"
+      },
+      "code_digest": "sha256:bf41abfa3bd652db9dc1cd8f1a4b67ca5ba1b1ada5164efe039aa9754d9a3f8a",
+      "tool_scope": {
+        "allowed_actions": [
+          "publish_approved_summary",
+          "read_staging_receipt"
+        ],
+        "network_access": "external_write"
+      },
+      "autonomy_tier": "T3",
+      "seed": 42,
+      "reproducibility_class": "statistical",
+      "human_approval": {
+        "record_type": "assessment",
+        "id": "check-human-release-approval",
+        "revision": 1,
+        "digest": "sha256:49f09f23fa58a84872d9b222926c89ae367b5396f17d1075a813738203fecafa"
+      }
+    }
+  },
+  "recorded_by": "agent:release-notes-drafter",
+  "recorded_at": "2026-12-20T11:15:00Z"
+}

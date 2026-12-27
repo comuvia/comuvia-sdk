@@ -14,8 +14,14 @@
   ``edition-amendment/1`` and ``amendment-remediation/1`` lifecycle: span-pinned
   clarifications, scope notes, errata and retractions, pre-receipt ``edition-review/1``
   approval, and multi-destination observation receipts).
+- ``comuvia.profiles.claim_support``: ``org.comuvia.claim-support/v1`` (labelled dates,
+  amounts and numbers compared between a statement and its evidence, the basis of a
+  statement, and the role of each evidence item).
+- ``comuvia.profiles.page_evidence``: ``org.comuvia.page-evidence/v1`` (the page, file and
+  image a text came from, how it was read and cleaned, where on the page a quote stands and
+  who read it, filing state and redacted copies).
 """
 
-from . import amendment, citation_hygiene, dependencies, edition_review
+from . import amendment, citation_hygiene, claim_support, dependencies, edition_review, page_evidence
 
-__all__ = ["amendment", "citation_hygiene", "dependencies", "edition_review"]
+__all__ = ["amendment", "citation_hygiene", "claim_support", "dependencies", "edition_review", "page_evidence"]

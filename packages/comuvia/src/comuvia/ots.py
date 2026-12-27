@@ -13,11 +13,16 @@ inclusion or timestamp assurance (``timestamp_assurance`` in ``comuvia`` records
 from __future__ import annotations
 
 import hashlib
+import hmac
+import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from . import reasons
 from .identity import content_digest, digest_issue
 from .issues import Issue
+
+_HEX64 = re.compile(r"[0-9a-fA-F]{64}\Z")
 
 OTS_MAGIC = b"\x00OpenTimestamps\x00\x00Proof\x00\xbf\x89\xe2\xe8\x84\xe8\x92\x94"
 OTS_VERSION = 1
@@ -244,13 +249,141 @@ def check_proof_digest(
     return sorted(issues)
 
 
+@dataclass(frozen=True)
+class HeaderCheck:
+    kind: str
+    height: int | None
+    computed_merkle_root: str | None
+    expected_merkle_root: str | None
+    result: str  # matched_caller_header | header_mismatch | header_not_provided | pending_calendar | uncomputable
+    block_hash: str | None = None
+    timestamp: str | None = None
+
+    def as_dict(self) -> dict:
+        return {
+            "kind": self.kind,
+            "height": self.height,
+            "computed_merkle_root": self.computed_merkle_root,
+            "expected_merkle_root": self.expected_merkle_root,
+            "result": self.result,
+            "block_hash": self.block_hash,
+            "timestamp": self.timestamp,
+        }
+
+
+@dataclass(frozen=True)
+class HeaderVerification:
+    status: str  # matched_caller_header | header_mismatch | digest_mismatch | unverified_no_matching_header
+    chain_authority: str
+    checks: tuple[HeaderCheck, ...]
+    issues: tuple[Issue, ...]
+
+    @property
+    def matched(self) -> bool:
+        return self.status == "matched_caller_header"
+
+    def as_dict(self) -> dict:
+        return {
+            "status": self.status,
+            "chain_authority": self.chain_authority,
+            "matched": self.matched,
+            "checks": [c.as_dict() for c in self.checks],
+            "issues": [{"pointer": i.pointer, "code": i.code, "message": i.message} for i in self.issues],
+        }
+
+
+def _lookup_header(headers: Mapping, kind: str, height: int):
+    for key in (f"{kind}:{height}", height, str(height)):
+        if key in headers:
+            return headers[key]
+    return None
+
+
+def verify_against_headers(
+    proof: Proof,
+    headers: Mapping,
+    *,
+    content: bytes | None = None,
+    expected_digest: str | None = None,
+) -> HeaderVerification:
+    """Verify ``proof``'s block attestations offline against caller-supplied block headers.
+
+    ``headers`` maps ``height`` (``int`` or ``str``) or ``"<chain>:<height>"`` (e.g.
+    ``"bitcoin:870000"``) to either a 64-hex display-order Merkle root string or a mapping
+    carrying ``"merkle_root"`` (and optional ``"block_hash"`` / ``"timestamp"``).
+
+    Performs zero network I/O. Authenticity of the supplied block headers rests on the caller.
+    """
+    issues = list(check_proof_digest(proof, content=content, expected_digest=expected_digest))
+    digest_failed = bool(issues)
+    checks: list[HeaderCheck] = []
+    any_match = False
+    any_mismatch = False
+
+    for idx, att in enumerate(proof.attestations):
+        if att.kind == "pending":
+            checks.append(HeaderCheck(att.kind, None, None, None, "pending_calendar"))
+            continue
+        if att.kind not in ("bitcoin", "litecoin", "ethereum") or att.height is None:
+            checks.append(HeaderCheck(att.kind, att.height, None, None, "uncomputable"))
+            continue
+        if att.result is None or len(att.result) != 32:
+            checks.append(HeaderCheck(att.kind, att.height, None, None, "uncomputable"))
+            continue
+        computed = att.result[::-1].hex()
+        entry = _lookup_header(headers, att.kind, att.height)
+        if entry is None:
+            checks.append(HeaderCheck(att.kind, att.height, computed, None, "header_not_provided"))
+            continue
+        if isinstance(entry, str):
+            expected_root, block_hash, ts = entry.strip(), None, None
+        elif isinstance(entry, Mapping):
+            raw_root = entry.get("merkle_root")
+            expected_root = raw_root.strip() if isinstance(raw_root, str) else ""
+            block_hash = entry.get("block_hash") if isinstance(entry.get("block_hash"), str) else None
+            ts = entry.get("timestamp") if isinstance(entry.get("timestamp"), str) else None
+        else:
+            expected_root, block_hash, ts = "", None, None
+        if not _HEX64.fullmatch(expected_root):
+            any_mismatch = True
+            issues.append(Issue(f"/ots/attestations/{idx}", reasons.PROOF_HEADER_MISMATCH,
+                                f"supplied header for {att.kind} block {att.height} lacks a valid 64-hex merkle_root"))
+            checks.append(HeaderCheck(att.kind, att.height, computed, expected_root or None, "header_mismatch", block_hash, ts))
+            continue
+        expected_lower = expected_root.lower()
+        if hmac.compare_digest(computed, expected_lower):
+            any_match = True
+            checks.append(HeaderCheck(att.kind, att.height, computed, expected_lower, "matched_caller_header", block_hash, ts))
+        else:
+            any_mismatch = True
+            issues.append(Issue(
+                f"/ots/attestations/{idx}",
+                reasons.PROOF_HEADER_MISMATCH,
+                f"{att.kind} block {att.height} merkle root {computed} differs from supplied header {expected_lower}",
+            ))
+            checks.append(HeaderCheck(att.kind, att.height, computed, expected_lower, "header_mismatch", block_hash, ts))
+
+    if digest_failed:
+        status = "digest_mismatch"
+    elif any_mismatch:
+        status = "header_mismatch"
+    elif any_match:
+        status = "matched_caller_header"
+    else:
+        status = "unverified_no_matching_header"
+    return HeaderVerification(status, "caller_supplied_headers", tuple(checks), tuple(sorted(issues)))
+
+
 __all__ = [
     "ATTESTATION_TAGS",
     "Attestation",
+    "HeaderCheck",
+    "HeaderVerification",
     "OTS_MAGIC",
     "OTS_VERSION",
     "Proof",
     "ProofError",
     "check_proof_digest",
     "parse_proof",
+    "verify_against_headers",
 ]

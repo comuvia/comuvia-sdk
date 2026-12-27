@@ -1,0 +1,37 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "assessment",
+  "id": "check-human-release-approval",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "assertion": {
+    "record_type": "source_assertion",
+    "id": "stmt-prompt-rule",
+    "revision": 1,
+    "digest": "sha256:ca8e71b0c5c22301243b38dd9117c8d9a7454b57c920b1ff169734bc9f2e47c7"
+  },
+  "checker": "person:release-reviewer-fictional",
+  "evidence": [
+    {
+      "record_type": "resource_snapshot",
+      "id": "snap-prompt-template",
+      "revision": 1,
+      "digest": "sha256:cdbfd2c2235544b6c6a26f91be34fd8aa510d2ef61961bf9a1080491e8a05ba9"
+    }
+  ],
+  "rubric": {
+    "id": "human-t3-release-approval",
+    "version": "1"
+  },
+  "verdict": "supported",
+  "checker_confidence": 1.0,
+  "coverage": {
+    "scope": "full",
+    "items_checked": 1,
+    "items_total": 1
+  },
+  "assessed_at": "2026-12-20T11:10:00Z",
+  "recorded_by": "person:release-reviewer-fictional",
+  "recorded_at": "2026-12-20T11:10:00Z"
+}

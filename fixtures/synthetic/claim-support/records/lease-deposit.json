@@ -1,0 +1,56 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "source_assertion",
+  "id": "lease-deposit",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource": {
+    "record_type": "resource_snapshot",
+    "id": "snap-lease-page-1",
+    "revision": 1,
+    "digest": "sha256:0ffd47354cad8d5299c8603a455b0920db228e4d8ec2eabf71ff15d01c6dc6e0"
+  },
+  "attributed_to": {
+    "name": "Lease agreement (fictional)",
+    "basis": "document_text"
+  },
+  "quote": {
+    "exact": "The tenant has paid a deposit of $500.",
+    "verbatim": true,
+    "language": "en",
+    "translation": null
+  },
+  "selector": {
+    "text_quote": {
+      "exact": "The tenant has paid a deposit of $500.",
+      "prefix": "",
+      "suffix": ""
+    },
+    "text_position": {
+      "start": 201,
+      "end": 239
+    },
+    "media_time": {
+      "unknown": "not_applicable",
+      "note": "text resource: it has no timeline"
+    }
+  },
+  "assertion_kind": "factual_claim",
+  "stated_probability": null,
+  "extensions": {
+    "org.comuvia.claim-support/v1": {
+      "facts": [
+        {
+          "label": "deposit",
+          "kind": "amount",
+          "value": "500",
+          "unit": "USD",
+          "text": "$500"
+        }
+      ]
+    }
+  },
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-05-06T09:00:00Z"
+}

@@ -1,0 +1,144 @@
+{
+  "fixture": "claim-support",
+  "content_identity": [
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-letter",
+        "revision": 1
+      },
+      "digest": "sha256:3639cfd7bdfd1fe795585a8a6b9246b16b59618bd0301426c5dc24768c6b4ab5"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-lease-page-1",
+        "revision": 1
+      },
+      "digest": "sha256:76129a49bfab1012ff0155281bb506ba829b17b89528aea9065320ebd88e2d40"
+    }
+  ],
+  "record_digests": {
+    "resource_snapshot/snap-letter/r1": "sha256:1c109fc10873d3821f59abb8b51e97bf0d9d12979178baa781e1b8f574d89903",
+    "resource_snapshot/snap-lease-page-1/r1": "sha256:0ffd47354cad8d5299c8603a455b0920db228e4d8ec2eabf71ff15d01c6dc6e0",
+    "source_assertion/stmt-start/r1": "sha256:a61dcd52005c30061553378f14f7ee7913624db693142486527c0c6bc8cd202b",
+    "source_assertion/stmt-rent/r1": "sha256:131a824459d0bf062d4460249a35271d91cd624d4e2e5f50d3737f3abd273ba1",
+    "source_assertion/stmt-deposit/r1": "sha256:26718684290016cb32a2e8d651ea2015d6ba1957ffa93d4a29efb3349180e4f7",
+    "source_assertion/stmt-no-notice/r1": "sha256:c2326610f144104f9a6624d37a9b99ab1bce24f08ea774576506073c1ec02729",
+    "source_assertion/stmt-request/r1": "sha256:3f48aa9345b1540d82280ae3c34eb73a7499c3d76de38161efdcab6ed2c443b8",
+    "source_assertion/lease-start/r1": "sha256:5045584c8015efcd09010113f5ad7098195977b4d74cbdaa7b73404b75ae9325",
+    "source_assertion/lease-keys/r1": "sha256:8c72c77944ed292f0a880effbf25632a00b5a0246925c9d69737cc7fd964284e",
+    "source_assertion/lease-rent/r1": "sha256:9d4718359ac5b6ae9cf7abddbff09027d6ec38fca547b0cf781809733040be3c",
+    "source_assertion/lease-deposit/r1": "sha256:514636d8a1d4b8576f58f9afeca64587a7ad91b6390d2a87f2972daca5fd57a6",
+    "assessment/check-start/r1": "sha256:bb9e75bdf363bcf5342a65c9ecfa876c493140cf22221f3e18026cc0214ec6bb",
+    "assessment/check-rent/r1": "sha256:0a30c337db0935896858b1ba9633f0915f58f66bb24eaebecf9bdeea337aa8c5",
+    "assessment/check-deposit/r1": "sha256:a46b8d275d319804b7bef63965e42e0c1fe42e960c8cc89d2379d3648baa3472",
+    "assessment/check-no-notice/r1": "sha256:c86af5e7e2bfd72aceb33ff89ff604beeb86aab059c065173386e4555aba3016"
+  },
+  "claim_support": {
+    "findings": [
+      {
+        "record": "assessment/check-deposit/r1",
+        "pointer": "/assertion",
+        "code": "fact_not_in_evidence",
+        "severity": "warning",
+        "label": "deposit_paid_on"
+      },
+      {
+        "record": "assessment/check-start/r1",
+        "pointer": "/evidence/0",
+        "code": "fact_differs",
+        "severity": "error",
+        "label": "term_start"
+      }
+    ],
+    "expired_as_of_2032_03_01": [
+      "source_assertion/stmt-rent/r1"
+    ],
+    "verify_bundle_issues": [
+      [
+        "assessment/check-start/r1:/evidence/0",
+        "fact_differs"
+      ]
+    ],
+    "probes": [
+      {
+        "name": "another rent",
+        "record": "source_assertion/stmt-rent/r1",
+        "pointer": "/extensions/org.comuvia.claim-support~1v1/facts/0/value",
+        "value": "950",
+        "expect": "fact_differs"
+      },
+      {
+        "name": "another currency",
+        "record": "source_assertion/stmt-rent/r1",
+        "pointer": "/extensions/org.comuvia.claim-support~1v1/facts/0/unit",
+        "value": "EUR",
+        "expect": "fact_not_comparable"
+      },
+      {
+        "name": "another label",
+        "record": "source_assertion/stmt-rent/r1",
+        "pointer": "/extensions/org.comuvia.claim-support~1v1/facts/0/label",
+        "value": "yearly_rent",
+        "expect": "fact_not_in_evidence"
+      },
+      {
+        "name": "words that are not in the quote",
+        "record": "source_assertion/stmt-rent/r1",
+        "pointer": "/extensions/org.comuvia.claim-support~1v1/facts/0/text",
+        "value": "$950",
+        "expect": "fact_text_mismatch"
+      },
+      {
+        "name": "a number instead of a decimal string",
+        "record": "source_assertion/stmt-rent/r1",
+        "pointer": "/extensions/org.comuvia.claim-support~1v1/facts/0/value",
+        "value": 900,
+        "expect": "invalid_claim_support"
+      },
+      {
+        "name": "an unknown basis",
+        "record": "source_assertion/stmt-request/r1",
+        "pointer": "/extensions/org.comuvia.claim-support~1v1/basis",
+        "value": "rumour",
+        "expect": "invalid_claim_support"
+      },
+      {
+        "name": "dates in the wrong order",
+        "record": "source_assertion/stmt-rent/r1",
+        "pointer": "/extensions/org.comuvia.claim-support~1v1/valid_until",
+        "value": "2031-05-01",
+        "expect": "invalid_claim_support"
+      },
+      {
+        "name": "a supporting item that contradicts",
+        "record": "assessment/check-rent/r1",
+        "pointer": "/extensions/org.comuvia.claim-support~1v1/evidence_roles/0/role",
+        "value": "contradicts",
+        "expect": "evidence_role_conflict"
+      },
+      {
+        "name": "nothing found, yet a quote is named",
+        "record": "assessment/check-rent/r1",
+        "pointer": "/extensions/org.comuvia.claim-support~1v1/evidence_roles/0/role",
+        "value": "none_found",
+        "expect": "invalid_claim_support"
+      },
+      {
+        "name": "the statement as its own support",
+        "record": "assessment/check-no-notice/r1",
+        "pointer": "/extensions/org.comuvia.claim-support~1v1/evidence_roles/0/role",
+        "value": "supports",
+        "expect": "invalid_claim_support"
+      },
+      {
+        "name": "the searched page as support",
+        "record": "assessment/check-no-notice/r1",
+        "pointer": "/extensions/org.comuvia.claim-support~1v1/evidence_roles/1/role",
+        "value": "supports",
+        "expect": "evidence_role_conflict"
+      }
+    ]
+  }
+}

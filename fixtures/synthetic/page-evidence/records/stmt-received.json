@@ -1,0 +1,43 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "source_assertion",
+  "id": "stmt-received",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource": {
+    "record_type": "resource_snapshot",
+    "id": "snap-letter",
+    "revision": 1,
+    "digest": "sha256:a5b409d07e50094d97e68f2e7f620611f4099414b2cfc3384abe9b7f9d018fed"
+  },
+  "attributed_to": {
+    "name": "R. Lind (fictional)",
+    "basis": "document_text"
+  },
+  "quote": {
+    "exact": "The notice reached me on 2 June 2031.",
+    "verbatim": true,
+    "language": "en",
+    "translation": null
+  },
+  "selector": {
+    "text_quote": {
+      "exact": "The notice reached me on 2 June 2031.",
+      "prefix": "",
+      "suffix": ""
+    },
+    "text_position": {
+      "start": 0,
+      "end": 37
+    },
+    "media_time": {
+      "unknown": "not_applicable",
+      "note": "text resource: it has no timeline"
+    }
+  },
+  "assertion_kind": "factual_claim",
+  "stated_probability": null,
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-06-10T09:00:00Z"
+}

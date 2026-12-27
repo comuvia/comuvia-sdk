@@ -1,0 +1,47 @@
+{
+  "fixture": "ai-system-run",
+  "status": "paper_first_sample",
+  "note": "Synthetic B-104 sample for org.comuvia.ai-system-run/v1 outside packages/comuvia/src/. Every approval and run is fictional; technical control evidence only.",
+  "content_identity": [
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-prompt-template",
+        "revision": 1
+      },
+      "digest": "sha256:0ccce380c37576b465a8bead34df51bc43a2dab0d97ebf0d796ba6683353e65a"
+    },
+    {
+      "record": {
+        "record_type": "artifact_descriptor",
+        "id": "art-runner-code",
+        "revision": 1
+      },
+      "digest": "sha256:bf41abfa3bd652db9dc1cd8f1a4b67ca5ba1b1ada5164efe039aa9754d9a3f8a"
+    },
+    {
+      "record": {
+        "record_type": "artifact_descriptor",
+        "id": "art-t2-daily-check",
+        "revision": 1
+      },
+      "digest": "sha256:b7976db6eb81e33731ba7eb65bc5330178f483dff07ded2e3ca711d03e264ca4"
+    },
+    {
+      "record": {
+        "record_type": "artifact_descriptor",
+        "id": "art-release-summary",
+        "revision": 1
+      },
+      "digest": "sha256:a967f219add683eb9e636a9e5fd98448886dfc75f610a74b431cd65748579b79"
+    }
+  ],
+  "record_digests": {
+    "resource_snapshot/snap-prompt-template/r1": "sha256:cdbfd2c2235544b6c6a26f91be34fd8aa510d2ef61961bf9a1080491e8a05ba9",
+    "artifact_descriptor/art-runner-code/r1": "sha256:b7a9d57b6caae50e474ae3cd1f33bb14c649926385be9655ad61e446b62eb1e1",
+    "artifact_descriptor/art-t2-daily-check/r1": "sha256:7cba6ed5e51af9c701ac6719afce56be8f825ad89d402028aa29bdc2f88cd1d0",
+    "source_assertion/stmt-prompt-rule/r1": "sha256:ca8e71b0c5c22301243b38dd9117c8d9a7454b57c920b1ff169734bc9f2e47c7",
+    "assessment/check-human-release-approval/r1": "sha256:49f09f23fa58a84872d9b222926c89ae367b5396f17d1075a813738203fecafa",
+    "artifact_descriptor/art-release-summary/r1": "sha256:defa27ce98a5e5e9bd9b99555fd77d06193c9ba973b3d251ce47cfa73f95bf8b"
+  }
+}

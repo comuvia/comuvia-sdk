@@ -92,6 +92,20 @@ class VerifyDownloadTest(unittest.TestCase):
         with self.assertRaisesRegex(vd.Refused, "foreglass 0.1.1 was not released"):
             vd.approved_for("foreglass", "0.1.1")
 
+    def test_namespaced_release_directory_resolves_without_version_collision(self) -> None:
+        ns_dir = self.repo / "release" / "other-9.9.1"
+        ns_dir.mkdir(parents=True)
+        other_w, other_s = b"other wheel", b"other sdist"
+        (ns_dir / "SHA256SUMS").write_text(
+            f"{sha(other_w)}  other-9.9.1-py3-none-any.whl\n{sha(other_s)}  other-9.9.1.tar.gz\n",
+            encoding="utf-8",
+        )
+        approved_other = vd.approved_for("other", "9.9.1", self.repo)
+        self.assertEqual(approved_other["other-9.9.1-py3-none-any.whl"], sha(other_w))
+        # Legacy demo release at the same version number stays intact
+        approved_demo = vd.approved_for("demo", "9.9.1", self.repo)
+        self.assertEqual(approved_demo["demo-9.9.1-py3-none-any.whl"], sha(WHEEL))
+
 
 if __name__ == "__main__":
     unittest.main()

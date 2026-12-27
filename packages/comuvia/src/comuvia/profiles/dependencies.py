@@ -701,16 +701,8 @@ _MARKER_REASON = {"withheld": "withheld_pin", "unknown": "unknown_pin"}
 _STATE_REASON = {"missing": "missing_pin", "mismatch": "pin_mismatch"}
 
 
-def impact(records: Iterable[Mapping], changed: Mapping, *, contents: Mapping | None = None) -> dict:
-    """What a correction affects, for every validly profiled record.
-
-    For pure ``v1`` bundles called without ``contents``, the returned dictionary matches
-    Tutorial D's ``org.comuvia.dependencies/v1`` report byte-for-byte. When ``contents`` is
-    provided or any record uses ``org.comuvia.dependencies/v2`` or ``v3``, each ``affected``
-    entry also carries ``selection_status`` (``"unchanged"``, ``"changed"`` or ``"unscoped"``).
-    ``profile`` names the highest profile version present (``v3``, then ``v2``, then ``v1``).
-    """
-    bodies, index = _index(records)
+def _correction(index: Mapping[tuple, Mapping], changed: Mapping) -> tuple[tuple, Mapping, set[tuple]]:
+    """The key of ``changed``, the record it corrects and every superseded revision, or a refusal."""
     changed_key = key_of(changed)
     if not _is_int(changed_key[2]) or changed_key[2] < 2:
         raise ChangeNotSuccessor(f"{label(changed_key)} is not a correction (revision 2 or later)")
@@ -724,6 +716,21 @@ def impact(records: Iterable[Mapping], changed: Mapping, *, contents: Mapping | 
     )
     if previous is None or record_digest(previous) != predecessor.get("digest"):
         raise ChangeNotSuccessor(f"the predecessor of {label(changed_key)} does not resolve as match")
+    superseded = {k for k in index if k[:2] == changed_key[:2] and k[2] < changed_key[2]}
+    return changed_key, previous, superseded
+
+
+def impact(records: Iterable[Mapping], changed: Mapping, *, contents: Mapping | None = None) -> dict:
+    """What a correction affects, for every validly profiled record.
+
+    For pure ``v1`` bundles called without ``contents``, the returned dictionary matches
+    Tutorial D's ``org.comuvia.dependencies/v1`` report byte-for-byte. When ``contents`` is
+    provided or any record uses ``org.comuvia.dependencies/v2`` or ``v3``, each ``affected``
+    entry also carries ``selection_status`` (``"unchanged"``, ``"changed"`` or ``"unscoped"``).
+    ``profile`` names the highest profile version present (``v3``, then ``v2``, then ``v1``).
+    """
+    bodies, index = _index(records)
+    changed_key, previous, superseded = _correction(index, changed)
 
     uses_v2 = any(
         isinstance(b.get("extensions"), Mapping) and NAMESPACE_V2 in b["extensions"]
@@ -736,7 +743,6 @@ def impact(records: Iterable[Mapping], changed: Mapping, *, contents: Mapping | 
     emit_selection_status = uses_v2 or uses_v3 or contents is not None
 
     same = (changed_key[0], changed_key[1])
-    superseded = {k for k in index if (k[0], k[1]) == same and k[2] < changed_key[2]}
     profiled = {k: b for k, b in index.items() if _valid_profile(b)}
     edges = {k: _edges(b, index) for k, b in profiled.items()}
     graph = {k: sorted({e["key"] for e in es if e["state"] == "match"}) for k, es in edges.items()}

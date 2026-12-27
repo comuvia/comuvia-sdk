@@ -53,6 +53,7 @@ REFERENCE_DIGEST_MISMATCH = "reference_digest_mismatch"
 REVISION_CONFLICT = "revision_conflict"
 PROOF_INVALID = "proof_invalid"
 PROOF_DIGEST_MISMATCH = "proof_digest_mismatch"
+PROOF_HEADER_MISMATCH = "proof_header_mismatch"
 
 # Selector check against retained bytes.
 QUOTE_MISMATCH = "quote_mismatch"
@@ -94,6 +95,27 @@ TARGET_MISMATCH = "target_mismatch"
 SELECTOR_INVALID = "selector_invalid"
 UNREMEDIATED_DESTINATION = "unremediated_destination"
 SUPERSEDE_PENDING = "supersede_pending"
+
+# Claim support (``org.comuvia.claim-support/v1``, emitted by comuvia.profiles.claim_support).
+INVALID_CLAIM_SUPPORT = "invalid_claim_support"
+FACT_TEXT_MISMATCH = "fact_text_mismatch"
+FACT_DIFFERS = "fact_differs"
+FACT_NOT_IN_EVIDENCE = "fact_not_in_evidence"
+FACT_NOT_COMPARABLE = "fact_not_comparable"
+EVIDENCE_ROLE_CONFLICT = "evidence_role_conflict"
+STATEMENT_EXPIRED = "statement_expired"
+
+# Page evidence (``org.comuvia.page-evidence/v1``, emitted by comuvia.profiles.page_evidence).
+INVALID_PAGE_EVIDENCE = "invalid_page_evidence"
+PAGE_LABEL_MISMATCH = "page_label_mismatch"
+PAGE_IMAGE_MISMATCH = "page_image_mismatch"
+CLEANED_TEXT_MISMATCH = "cleaned_text_mismatch"
+PAGE_NOT_DESCRIBED = "page_not_described"
+EVIDENCE_NOT_FILED = "evidence_not_filed"
+
+# Rebuilding into an existing store (emitted by comuvia.rebuild).
+NOT_A_FIRST_REVISION = "not_a_first_revision"
+STORE_CHANGED = "store_changed"
 
 # Record store: append refusals and writer lock.
 NOT_A_STORE = "not_a_store"
@@ -162,7 +184,7 @@ VALIDATION_CODES = frozenset({
 })
 VERIFICATION_CODES = frozenset({
     RECORD_DIGEST_MISMATCH, CONTENT_DIGEST_MISMATCH, REFERENCE_DIGEST_MISMATCH, REVISION_CONFLICT,
-    PROOF_INVALID, PROOF_DIGEST_MISMATCH,
+    PROOF_INVALID, PROOF_DIGEST_MISMATCH, PROOF_HEADER_MISMATCH,
 })
 EXCLUSION_CODES = frozenset({
     NO_DECLARED_PROBABILITY, CONDITIONAL_SCENARIO, NO_PINNED_QUESTION, NOT_A_FORECAST,
@@ -198,4 +220,17 @@ HYGIENE_CODES = frozenset({
 AMENDMENT_CODES = frozenset({
     INVALID_AMENDMENT, UNREVIEWED_AMENDMENT, TARGET_MISSING, TARGET_MISMATCH,
     SELECTOR_INVALID, SELECTOR_MISMATCH, UNREMEDIATED_DESTINATION, SUPERSEDE_PENDING,
+})
+CLAIM_SUPPORT_CODES = frozenset({
+    INVALID_CLAIM_SUPPORT, UNSUPPORTED_PROFILE_VERSION, FACT_TEXT_MISMATCH, FACT_DIFFERS, FACT_NOT_IN_EVIDENCE,
+    FACT_NOT_COMPARABLE, EVIDENCE_ROLE_CONFLICT, STATEMENT_EXPIRED, UNRESOLVED_REFERENCE, REFERENCE_DIGEST_MISMATCH,
+})
+PAGE_EVIDENCE_CODES = frozenset({
+    INVALID_PAGE_EVIDENCE, UNSUPPORTED_PROFILE_VERSION, PAGE_LABEL_MISMATCH, PAGE_IMAGE_MISMATCH,
+    CONTENT_DIGEST_MISMATCH, CLEANED_TEXT_MISMATCH, UNRESOLVED_REFERENCE, REFERENCE_DIGEST_MISMATCH,
+    PAGE_NOT_DESCRIBED, EVIDENCE_NOT_FILED,
+})
+REBUILD_CODES = frozenset({
+    NOT_A_FIRST_REVISION, STORE_CHANGED, RECORDED_BEFORE_PREDECESSOR, UNRESOLVED_REFERENCE,
+    REFERENCE_DIGEST_MISMATCH, MISSING_BODY,
 })

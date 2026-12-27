@@ -179,6 +179,24 @@ class ExportTest(unittest.TestCase):
         self.assertIn({"where": "release/9.9.9/SHA256SUMS", "rule": "frozen_path_changed",
                        "text": "release/9.9.9/SHA256SUMS"}, report["findings"])
 
+    def test_chained_auto_freezes_namespaced_release_sums(self) -> None:
+        self.write("release/demo-9.9.9/SHA256SUMS", "2" * 64 + "  demo-9.9.9.tar.gz\n")
+        self.commit("add namespaced release")
+        pub = PUBLIC + ["release/demo-9.9.9"]
+        report0 = self.export(public=pub)
+        self.assertEqual(report0["scan"], "clean", report0)
+        parent = self.root / f"out{self.counter}"
+        parent_commit = report0["export_commit"]
+        self.write("release/demo-9.9.9/SHA256SUMS", "3" * 64 + "  demo-9.9.9.tar.gz\n")
+        self.commit("tamper namespaced sums")
+        report = self.chained(parent, parent_commit, public=pub)
+        self.assertEqual(report["scan"], "FAILED")
+        self.assertIn(
+            {"where": "release/demo-9.9.9/SHA256SUMS", "rule": "frozen_path_changed",
+             "text": "release/demo-9.9.9/SHA256SUMS"},
+            report["findings"],
+        )
+
     def test_chained_explicit_freeze(self) -> None:
         parent, commit = self.initial_parent()
         self.write("packages/demo/demo.py", "VALUE = 2\n")

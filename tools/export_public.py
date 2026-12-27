@@ -65,6 +65,7 @@ PUBLIC_PATHS = [
     "documentation/architecture/python-compatibility.md",
     "documentation/architecture/record-store.md",
     "documentation/guides/working-with-0.1-records.md",
+    "documentation/profiles",
     "documentation/tutorials",
     "fixtures/synthetic",
     "packages/comuvia",
@@ -75,6 +76,8 @@ PUBLIC_PATHS = [
     "release/0.1.3",
     "release/0.1.4",
     "release/0.1.5",
+    "release/0.1.6",
+    "release/0.3.0",
     "tools",
 ]
 # Initial mode only: the first public commit used this date and message. Chained exports

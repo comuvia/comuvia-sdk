@@ -35,9 +35,24 @@ ARTIFACTS = {
     "archive_index": "/verification-explorer/ledger-archive/index.json",
     "fragility_latest": "/readings/fragility/latest.json",
     "fragility_countries": "/readings/fragility/countries.json",
+    "radar_state": "/radar/data/radar_state.json",
+    "open_data_catalog": "/open-data/catalog.json",
+    "open_data_fed_sloos": "/open-data/us-fed-sloos-bank-lending-standards-pit.json",
+    "open_data_minsky_keen": "/open-data/us-minsky-keen-macro-dynamics-cube.json",
+    "open_data_bi_cube": "/open-data/us-bi-olap-tidy-macro-cube.json",
+    "record_index": "/record/index.json",
+    "vulnerability_evidence": "/education/vulnerability-evidence.json",
+    "debt_composition": "/education/debt-composition-observations.json",
+    "feed": "/feed.xml",
 }
 ARCHIVE_DIRECTORY = "/verification-explorer/ledger-archive/"
+RECORD_DIRECTORY = "/record/"
+RECORD_FILES = {
+    "record": "record.json",
+    "issue_public": "issue.public.json",
+}
 _ARCHIVE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z")
+_RECORD_MONTH = re.compile(r"\d{4}-(?:0[1-9]|1[0-2])\Z")
 _REDIRECTS = {301, 302, 303, 307, 308}
 USER_AGENT = f"foreglass-python/{__version__} (comuvia SDK; explicit reads only)"
 
@@ -210,6 +225,15 @@ class PublicClient:
             if entry.get("bytes") != artifact.byte_length or entry.get("sha256") != artifact.sha256.removeprefix("sha256:"):
                 raise _refuse(reasons.DIGEST_MISMATCH, f"{name} does not match the size and sha256 declared in the archive index")
         return artifact
+
+    def fetch_record(self, month: str, *, kind: str = "record") -> Artifact:
+        """Fetch a published monthly Record artifact (``record`` or ``issue_public``) for ``YYYY-MM``."""
+        if not isinstance(month, str) or not _RECORD_MONTH.match(month):
+            raise _refuse(reasons.UNKNOWN_ARTIFACT, f"month must be YYYY-MM, got {month!r}")
+        if kind not in RECORD_FILES:
+            raise _refuse(reasons.UNKNOWN_ARTIFACT, f"record kind must be one of {sorted(RECORD_FILES)}, got {kind!r}")
+        filename = RECORD_FILES[kind]
+        return self._get(f"record_{kind}:{month}", f"{self.origin}{RECORD_DIRECTORY}{month}/{filename}")
 
     # ---- transport rules
 

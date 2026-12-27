@@ -1,0 +1,39 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-lease-page-1",
+  "revision": 2,
+  "predecessor": {
+    "record_type": "resource_snapshot",
+    "id": "snap-lease-page-1",
+    "revision": 1,
+    "digest": "sha256:b4a8d182fe90f926bb7e499b826c83c502f01362750353ad8fa8cd7de56c46f8"
+  },
+  "data_origin": "synthetic",
+  "resource_type": "document_page",
+  "locator": "https://example.org/statement-checks/snap-lease-page-1",
+  "language": "en",
+  "source_version": {
+    "unknown": "not_stated_on_the_page"
+  },
+  "source_published_at": {
+    "date": "2030-02-20",
+    "precision": "day"
+  },
+  "captured_at": "2031-04-09T09:00:00Z",
+  "captured_assets": [
+    "text"
+  ],
+  "not_captured": [
+    "images",
+    "layout"
+  ],
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "retained": true,
+    "byte_length": 194,
+    "digest": "sha256:fb65871b550af10ff2061a14413e2b1c18b29ea038e4130d58aecbcb04602cef"
+  },
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-04-09T09:00:00Z"
+}

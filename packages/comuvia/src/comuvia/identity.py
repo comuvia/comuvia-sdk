@@ -327,18 +327,59 @@ class Verification:
     signature: str = "none"
 
 
-def _references(value, pointer: str = ""):
+def _references(value, pointer: str = "", *, include_extensions: bool = False):
     if isinstance(value, Mapping):
         if set(value) == _REFERENCE_KEYS:
             yield pointer, value
             return
         for key, item in value.items():
-            if pointer == "" and key == "extensions":
+            if not include_extensions and pointer == "" and key == "extensions":
                 continue
-            yield from _references(item, pointer_join(pointer, key))
+            yield from _references(item, pointer_join(pointer, key), include_extensions=include_extensions)
     elif isinstance(value, list):
         for index, item in enumerate(value):
-            yield from _references(item, pointer_join(pointer, index))
+            yield from _references(item, pointer_join(pointer, index), include_extensions=include_extensions)
+
+
+def iter_references(value, *, include_extensions: bool = False):
+    """Yield ``(pointer, reference)`` pairs for every 4-field ``reference_to`` object in ``value``.
+
+    By default top-level ``/extensions`` is skipped, matching core ``verify()`` semantics.
+    Pass ``include_extensions=True`` to also traverse pinned references nested inside extensions.
+    """
+    yield from _references(value, "", include_extensions=include_extensions)
+
+
+def resolve_pointer(document, pointer: str):
+    """Resolve an RFC 6901 JSON Pointer against ``document`` strictly.
+
+    Returns ``document`` for ``""``. Raises ``KeyError`` when ``pointer`` is malformed,
+    refers to a missing object member, uses a non-canonical array index (such as ``"01"``,
+    ``"-1"`` or ``"-"``), or indexes out of bounds.
+    """
+    if not isinstance(pointer, str):
+        raise TypeError("JSON Pointer must be a string")
+    if pointer == "":
+        return document
+    if not pointer.startswith("/"):
+        raise KeyError(f"invalid JSON Pointer {pointer!r}: must be empty or start with '/'")
+    current = document
+    for raw_token in pointer[1:].split("/"):
+        token = raw_token.replace("~1", "/").replace("~0", "~")
+        if isinstance(current, Mapping):
+            if token not in current:
+                raise KeyError(f"pointer {pointer!r}: missing key {token!r}")
+            current = current[token]
+        elif isinstance(current, (list, tuple)):
+            if token != "0" and (not token.isdigit() or token.startswith("0")):
+                raise KeyError(f"pointer {pointer!r}: invalid array index {token!r}")
+            index = int(token)
+            if index >= len(current):
+                raise KeyError(f"pointer {pointer!r}: index {index} out of range")
+            current = current[index]
+        else:
+            raise KeyError(f"pointer {pointer!r}: cannot descend into {type(current).__name__}")
+    return current
 
 
 def _is_number(value) -> bool:

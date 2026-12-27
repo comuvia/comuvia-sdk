@@ -13,15 +13,23 @@ Standard library plus the in-tree comuvia source; Python 3.11+. It checks:
   source (a ``table_cell`` ``formula_sha256`` pin); no placeholders;
 - JSON files have no duplicate members, no NaN/Infinity and no BOM;
 - every record passes ``comuvia.validate``;
-- references resolve within the fixture and carry the target's record digest;
-- text selectors (quote, prefix, suffix, code-point position) match the decoded source;
+- references, including each item of an assessment's evidence list, resolve within the fixture
+  and carry the target's record digest;
+- text selectors (quote, prefix, suffix, code-point position) match the decoded source; a quote
+  read from an image has markers instead and is not ``verbatim``;
 - every record is ``comuvia/0.1`` with ``data_origin: "synthetic"``;
 - Git stores source and artifact files unconverted (``text`` and ``eol`` unset), when run in a
   Git checkout;
 - for a fixture whose expected.json has a ``citation_hygiene`` block: the citation-hygiene
   findings, ``verify_bundle`` result and dependency impact statuses, and every single-mutation
   probe (each changes one value, repins the records that cite it, and must produce exactly the
-  expected issue code or impact status).
+  expected issue code or impact status);
+- for a fixture whose expected.json has an ``affected_checks`` block: the ``verify_bundle`` result,
+  what ``affected_checks`` reports with and without the corrected bytes, and the stale pins;
+- for a fixture whose expected.json has a ``claim_support`` block: the claim-support findings,
+  the expired statements, the ``verify_bundle`` issues and every single-mutation probe;
+- for a fixture whose expected.json has a ``page_evidence`` block: the page-evidence findings
+  with the page's text, image, file and raw text supplied, and every single-mutation probe.
 """
 
 from __future__ import annotations
@@ -39,8 +47,8 @@ REPO = Path(__file__).resolve().parents[1]
 FIXTURES = REPO / "fixtures" / "synthetic"
 sys.path.insert(0, str(REPO / "packages" / "comuvia" / "src"))
 
-from comuvia import record_digest, reference_to, validate, verify_bundle  # noqa: E402
-from comuvia.profiles import amendment, citation_hygiene, dependencies  # noqa: E402
+from comuvia import affected_checks, record_digest, reference_to, stale_pins, validate, verify_bundle  # noqa: E402
+from comuvia.profiles import amendment, citation_hygiene, claim_support, dependencies, page_evidence  # noqa: E402
 
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 
@@ -142,13 +150,18 @@ def check_fixture(directory: Path) -> list[str]:
 
     for body in records.values():
         for key in ("resource", "assertion", "question", "evidence"):
-            if key in body and ref_key(body[key]) not in records:
-                errors.append(f"{body['id']}: unresolved reference {key}")
-            elif key in body and body[key]["digest"] != record_digest(records[ref_key(body[key])]):
-                errors.append(f"{body['id']}: reference {key} digest does not match its target")
+            pins = body.get(key, [])
+            for pin in pins if isinstance(pins, list) else [pins]:
+                if ref_key(pin) not in records:
+                    errors.append(f"{body['id']}: unresolved reference {key}")
+                elif pin["digest"] != record_digest(records[ref_key(pin)]):
+                    errors.append(f"{body['id']}: reference {key} digest does not match its target")
         selector = body.get("selector")
         source = snapshots.get(ref_key(body["resource"])) if selector else None
-        if source is not None:
+        if source is not None and "unknown" in selector["text_quote"]:
+            if body["quote"]["verbatim"] or "unknown" not in selector["text_position"]:
+                errors.append(f"{body['id']}: a quote without a text selector must not claim to be verbatim text")
+        elif source is not None:
             text = source.decode("utf-8")
             quote = selector["text_quote"]
             start, end = selector["text_position"]["start"], selector["text_position"]["end"]
@@ -179,6 +192,20 @@ def check_fixture(directory: Path) -> list[str]:
             if body["record_type"] == "artifact_descriptor" and body["content"]["digest"] in artifacts:
                 contents[ref_key(body)] = artifacts[body["content"]["digest"]].read_bytes()
         errors += check_amendments_block(records, contents, expected)
+
+    if "affected_checks" in expected:
+        errors += check_affected_block(records, snapshots, expected)
+
+    if "claim_support" in expected:
+        errors += check_claim_support_block(records, snapshots, expected)
+
+    if "page_evidence" in expected:
+        held = {
+            label(ref_key(body)): artifacts[body["content"]["digest"]].read_bytes()
+            for body in records.values()
+            if body["record_type"] == "artifact_descriptor" and body["content"]["digest"] in artifacts
+        }
+        errors += check_page_evidence_block(records, snapshots, held, expected)
 
     if shutil.which("git") and (REPO / ".git").exists():
         paths = [str(p.relative_to(REPO)) for p in [*sources.values(), *artifacts.values()]]
@@ -305,6 +332,96 @@ def check_hygiene_block(records: dict, contents: dict, expected: dict) -> list[s
             ok = got == probe["expect"]
         if not ok:
             errors.append(f"probe '{probe['name']}': expected {probe['expect']}, got {got}")
+    return errors
+
+
+def check_claim_support_block(records: dict, contents: dict, expected: dict) -> list[str]:
+    errors: list[str] = []
+    block = expected["claim_support"]
+    bodies = list(records.values())
+    for name, digest in expected.get("record_digests", {}).items():
+        body = next((b for k, b in records.items() if label(k) == name), None)
+        if body is None or record_digest(body) != digest:
+            errors.append(f"expected.json: record digest of {name}")
+
+    def rows(found) -> list[dict]:
+        return [{k: getattr(f, k) for k in ("record", "pointer", "code", "severity", "label")} for f in found]
+
+    baseline = rows(claim_support.check_claim_support(bodies))
+    if baseline != block["findings"]:
+        errors.append(f"claim support findings differ: {baseline}")
+    expired = [
+        f.record for f in claim_support.check_claim_support(bodies, as_of="2032-03-01") if f.code == "statement_expired"
+    ]
+    if expired != block["expired_as_of_2032_03_01"]:
+        errors.append(f"expired statements differ: {expired}")
+    issues = [[i.pointer, i.code] for i in verify_bundle(bodies, contents=contents).issues]
+    if issues != block["verify_bundle_issues"]:
+        errors.append(f"verify_bundle issues differ: {issues}")
+    for probe in block["probes"]:
+        found = rows(claim_support.check_claim_support(mutate(records, probe)))
+        got = {row["code"] for row in found if row not in baseline}
+        if got != {probe["expect"]}:
+            errors.append(f"probe '{probe['name']}': expected {probe['expect']}, got {got}")
+    return errors
+
+
+def check_page_evidence_block(records: dict, contents: dict, held: dict, expected: dict) -> list[str]:
+    errors: list[str] = []
+    block = expected["page_evidence"]
+    bodies = list(records.values())
+    for name, digest in expected.get("record_digests", {}).items():
+        body = next((b for k, b in records.items() if label(k) == name), None)
+        if body is None or record_digest(body) != digest:
+            errors.append(f"expected.json: record digest of {name}")
+    supplied = {
+        "contents": contents,
+        "images": {block["page"]: held[block["image"]]},
+        "files": {block["page"]: held[block["file"]]},
+        "raw_texts": {block["page"]: held[block["raw_text"]]},
+    }
+
+    def rows(found) -> list[dict]:
+        return [{k: getattr(f, k) for k in ("record", "pointer", "code", "severity")} for f in found]
+
+    baseline = rows(page_evidence.check_page_evidence(bodies, **supplied))
+    if baseline != block["findings"]:
+        errors.append(f"page evidence findings differ: {baseline}")
+    report = verify_bundle(bodies, contents=contents)
+    if not report.ok:
+        errors.append(f"verify_bundle: {report.issues}")
+    for probe in block["probes"]:
+        found = rows(page_evidence.check_page_evidence(mutate(records, probe), **supplied))
+        got = sorted({row["code"] for row in found if row not in baseline})
+        if got != probe["expect"]:
+            errors.append(f"probe '{probe['name']}': expected {probe['expect']}, got {got}")
+    return errors
+
+
+def check_affected_block(records: dict, contents: dict, expected: dict) -> list[str]:
+    errors: list[str] = []
+    block = expected["affected_checks"]
+    bodies = list(records.values())
+    for name, digest in expected.get("record_digests", {}).items():
+        body = next((b for k, b in records.items() if label(k) == name), None)
+        if body is None or record_digest(body) != digest:
+            errors.append(f"expected.json: record digest of {name}")
+    changed = next((b for k, b in records.items() if label(k) == block["changed"]), None)
+    if changed is None:
+        return [*errors, f"expected.json: changed record {block['changed']} missing"]
+    report = affected_checks(bodies, changed, contents=contents)
+    bundle = verify_bundle(bodies, contents=contents)
+    got = {
+        "changed": block["changed"],
+        "verify_bundle_ok": bundle.ok,
+        "results": {c["record"]["id"]: c.get("result", c["status"]) for c in report["checks"]},
+        "summary": report["summary"],
+        "without_contents": affected_checks(bodies, changed)["summary"],
+        "stale_pins": sorted(s.id for s in stale_pins(bodies)),
+    }
+    for name in sorted({*block, *got}):
+        if block.get(name) != got.get(name):
+            errors.append(f"affected checks, {name}: expected {block.get(name)}, got {got.get(name)}")
     return errors
 
 

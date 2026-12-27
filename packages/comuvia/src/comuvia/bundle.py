@@ -28,8 +28,10 @@ from .identity import (
 from .issues import Issue, RefusalError
 from .profiles import amendment as _amnd
 from .profiles import citation_hygiene as _ch
+from .profiles import claim_support as _cs
 from .profiles import dependencies as _deps
 from .profiles import edition_review as _er
+from .profiles import page_evidence as _pe
 from .selectors import check_selector
 from .store import MARKER, RecordStore
 from .validation import validate
@@ -415,6 +417,12 @@ def verify_bundle(
 ) -> BundleReport:
     """Verify an evidence bundle offline across records, bytes, selectors, profiles and expectations.
 
+    Claim support (``org.comuvia.claim-support/v1``) and page evidence
+    (``org.comuvia.page-evidence/v1``) run when ``check_profiles`` is true and any record carries
+    that extension. Their error-severity findings are issues; their warnings are returned only
+    by ``check_claim_support`` and ``check_page_evidence`` in ``comuvia.profiles``. Images, original
+    files and raw texts are compared only by ``check_page_evidence``, which takes their bytes.
+
     Citation hygiene (``org.comuvia.citation-hygiene/v1``) runs when ``check_profiles`` is
     true and any record carries that extension (its rules then apply to those records and
     the snapshots they cite), or when ``check_hygiene`` is true (whole bundle). It uses only
@@ -524,6 +532,22 @@ def verify_bundle(
                 require_complete=False,
             ):
                 issues.add(Issue(f"{a_issue.record}:{a_issue.pointer}", a_issue.code, a_issue.message))
+
+        if _cs.carries_profile(valid_bodies):
+            for s_issue in _cs._findings(valid_bodies, None):
+                # An unresolved pin is already reported above, by the core reference check.
+                if s_issue.severity == "error" and s_issue.code not in (
+                    reasons.UNRESOLVED_REFERENCE, reasons.REFERENCE_DIGEST_MISMATCH
+                ):
+                    text = "claim-support/v1" + (f" {s_issue.label}" if s_issue.label else "")
+                    text += f": {s_issue.message}" if s_issue.message else ""
+                    issues.add(Issue(f"{s_issue.record}:{s_issue.pointer}", s_issue.code, text))
+
+        if _pe.carries_profile(valid_bodies):
+            for p_issue in _pe._findings(valid_bodies, verified_contents):
+                if p_issue.severity == "error":
+                    text = "page-evidence/v1" + (f": {p_issue.message}" if p_issue.message else "")
+                    issues.add(Issue(f"{p_issue.record}:{p_issue.pointer}", p_issue.code, text))
 
     hygiene_checked = False
     profiled_hygiene = check_profiles and _ch.carries_profile(valid_bodies)

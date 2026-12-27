@@ -1,0 +1,29 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-prompt-template",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "document_page",
+  "locator": "https://example.org/synthetic/ai-system-run/prompt-template.txt",
+  "language": "en",
+  "source_version": "v1.0",
+  "source_published_at": {
+    "date": "2026-12-20",
+    "precision": "day"
+  },
+  "captured_at": "2026-12-20T11:00:00Z",
+  "captured_assets": [
+    "text"
+  ],
+  "not_captured": [],
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "retained": true,
+    "byte_length": 109,
+    "digest": "sha256:0ccce380c37576b465a8bead34df51bc43a2dab0d97ebf0d796ba6683353e65a"
+  },
+  "recorded_by": "fixture:ai-governance",
+  "recorded_at": "2026-12-20T11:00:00Z"
+}

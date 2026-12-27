@@ -1,0 +1,62 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "source_assertion",
+  "id": "quote-stamp",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource": {
+    "record_type": "resource_snapshot",
+    "id": "snap-notice",
+    "revision": 1,
+    "digest": "sha256:2315a4aa054ce5b5260496517058cbce0e46495d1a389e8ef6819576c5c0c70d"
+  },
+  "attributed_to": {
+    "name": "Housing notice (fictional)",
+    "basis": "stamp_on_the_page"
+  },
+  "quote": {
+    "exact": "RECEIVED 2 JUN 2031",
+    "verbatim": false,
+    "language": "en",
+    "translation": null
+  },
+  "selector": {
+    "text_quote": {
+      "unknown": "read_from_image"
+    },
+    "text_position": {
+      "unknown": "read_from_image"
+    },
+    "media_time": {
+      "unknown": "not_applicable",
+      "note": "page image: it has no timeline"
+    }
+  },
+  "assertion_kind": "factual_claim",
+  "stated_probability": null,
+  "extensions": {
+    "org.comuvia.page-evidence/v1": {
+      "page": "1",
+      "region": {
+        "image_digest": "sha256:2357ba5d0128b85ff7d2e56ac2af830b3b910470cdefde085a51da7e60cc058b",
+        "box": [
+          5490,
+          303,
+          9608,
+          1213
+        ]
+      },
+      "reading": {
+        "read_by": "person:records-clerk",
+        "method": "person",
+        "second_reader": {
+          "read_by": "person:records-reviewer",
+          "agreed": true
+        }
+      }
+    }
+  },
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-06-10T09:00:00Z"
+}

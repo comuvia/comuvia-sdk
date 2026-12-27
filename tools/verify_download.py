@@ -61,17 +61,22 @@ def expected_names(package: str, version: str) -> set[str]:
 
 
 def approved_for(package: str, version: str, repo: Path = REPO) -> dict[str, str]:
-    """The approved digests of this package's pair, from release/<version>/SHA256SUMS."""
+    """The approved digests of this package's pair, from release/<package>-<version>/ or release/<version>/SHA256SUMS."""
     if not VERSION_FORM.match(version):
         raise Refused(f"{version!r} is not a release version (expected N.N.N)")
-    path = repo / "release" / version / "SHA256SUMS"
-    if not path.is_file():
+    namespaced = repo / "release" / f"{package}-{version}" / "SHA256SUMS"
+    legacy = repo / "release" / version / "SHA256SUMS"
+    if namespaced.is_file():
+        path, label = namespaced, f"release/{package}-{version}/SHA256SUMS"
+    elif legacy.is_file():
+        path, label = legacy, f"release/{version}/SHA256SUMS"
+    else:
         raise Refused(f"release/{version}/SHA256SUMS is absent: {version} has no approved digests")
     sums = read_sums(path)
     expected = expected_names(package, version)
     missing = sorted(expected - set(sums))
     if missing:
-        raise Refused(f"release/{version}/SHA256SUMS does not list {missing}: {package} {version} was not released")
+        raise Refused(f"{label} does not list {missing}: {package} {version} was not released")
     return {name: sums[name] for name in expected}
 
 

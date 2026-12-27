@@ -13,15 +13,21 @@ from pathlib import Path
 
 from . import __version__, reasons
 from .bundle import _load_bundle_source, expectation, preflight, verify_bundle
+from .checks import affected_checks
+from .cleaning import TEXT_CLEANING, clean_text
 from .evaluation import evaluate, evaluation_records, reproduce
+from .export import export_in_toto, export_prov_json
 from .identity import canonicalize, content_digest, parse_json, record_digest, revision_conflicts, verify
 from .issues import Issue, RefusalError, pointer_join
-from .ots import ProofError, check_proof_digest, parse_proof
+from .ots import ProofError, check_proof_digest, parse_proof, verify_against_headers
 from .profiles import amendment as _amnd
+from .profiles import dependencies as _deps
 from .profiles import edition_review as _er
+from .rebuild import apply_rebuild, plan_rebuild
+from .report import render_markdown, verification_report
 from .selectors import check_selector
 from .store import RecordStore
-from .validation import instant, load_record, validate
+from .validation import RECORD_TYPES, instant, load_record, schema_dir, validate
 
 OK, FAILED, USAGE = 0, 1, 2
 
@@ -66,22 +72,38 @@ def _attestation_dict(att) -> dict:
     }
 
 
-def _check_ots(ots_path: str, *, content: bytes | None, expected_digest: str | None) -> tuple[dict | None, list[Issue]]:
+def _check_ots(
+    ots_path: str,
+    *,
+    content: bytes | None,
+    expected_digest: str | None,
+    block_headers_path: str | None = None,
+) -> tuple[dict | None, list[Issue]]:
     raw = Path(ots_path).read_bytes()
     try:
         proof = parse_proof(raw)
     except ProofError as error:
         return None, [Issue("/ots", reasons.PROOF_INVALID, str(error))]
-    issues = check_proof_digest(proof, content=content, expected_digest=expected_digest)
+    header_verification = None
+    if block_headers_path:
+        headers_doc = parse_json(_check_regular_input_path(block_headers_path, "/block_headers").read_bytes())
+        if not isinstance(headers_doc, dict):
+            raise RefusalError([Issue("/block_headers", reasons.INVALID_TYPE, "block headers file must be a JSON object")])
+        hv = verify_against_headers(proof, headers_doc, content=content, expected_digest=expected_digest)
+        issues = list(hv.issues)
+        header_verification = hv.as_dict()
+    else:
+        issues = check_proof_digest(proof, content=content, expected_digest=expected_digest)
     committed = f"{proof.digest_type}:{proof.digest}"
     checked_against = content is not None or expected_digest is not None
-    digest_identity = ("mismatch" if issues else "match") if checked_against else "unverified"
+    digest_identity = ("mismatch" if any(i.code == reasons.PROOF_DIGEST_MISMATCH for i in issues) else "match") if checked_against else "unverified"
     summary = {
         "digest_type": proof.digest_type,
         "committed_digest": committed,
         "digest_identity": digest_identity,
         "operations": proof.operations,
         "verified_against_chain": False,
+        "header_verification": header_verification,
         "attestations": [_attestation_dict(a) for a in proof.attestations],
     }
     return summary, issues
@@ -121,14 +143,24 @@ def cmd_verify(args, out: _Output) -> int:
     content = Path(args.content).read_bytes() if args.content else None
 
     if args.record is None:
-        ots_summary, issues = _check_ots(args.ots, content=content, expected_digest=args.expected_digest)
+        ots_summary, issues = _check_ots(
+            args.ots,
+            content=content,
+            expected_digest=args.expected_digest,
+            block_headers_path=args.block_headers,
+        )
         content_identity = "unavailable"
         if content is not None and ots_summary is not None:
             content_identity = "mismatch" if any(i.code == reasons.PROOF_DIGEST_MISMATCH for i in issues) else "match"
+        hv = None if ots_summary is None else ots_summary.get("header_verification")
+        ts_assurance = (
+            "caller_header_verified" if hv and hv.get("matched")
+            else "unavailable"
+        )
         data = {
             "ots_proof": ots_summary,
             "content_identity": content_identity,
-            "timestamp_assurance": "unavailable",
+            "timestamp_assurance": ts_assurance,
             "issues": _issues(issues),
         }
         lines = []
@@ -137,7 +169,12 @@ def cmd_verify(args, out: _Output) -> int:
             lines.append(f"ots operations      {ots_summary['operations']}")
             for att in ots_summary["attestations"]:
                 lines.append(f"ots attestation     UNVERIFIED: {att['description']}")
-        lines.append("timestamp assurance unavailable (attestations parsed offline; never checked against Bitcoin)")
+            if hv is not None:
+                lines.append(f"ots headers         {hv['status']} (authority: {hv['chain_authority']})")
+        if ts_assurance == "caller_header_verified":
+            lines.append("timestamp assurance caller_header_verified (matched caller-supplied block header; network consensus not checked)")
+        else:
+            lines.append("timestamp assurance unavailable (attestations parsed offline; never checked against Bitcoin)")
         lines += _issue_lines(issues)
         out.emit(data, lines)
         return FAILED if issues else OK
@@ -175,13 +212,21 @@ def cmd_verify(args, out: _Output) -> int:
             else body_content["digest"] if body_content and isinstance(body_content.get("digest"), str)
             else result.record_digest
         )
-        ots_summary, ots_issues = _check_ots(args.ots, content=content, expected_digest=target_digest)
+        ots_summary, ots_issues = _check_ots(
+            args.ots,
+            content=content,
+            expected_digest=target_digest,
+            block_headers_path=args.block_headers,
+        )
         data["ots_proof"] = ots_summary
         issues += ots_issues
         if ots_summary is not None:
             lines.append(f"ots digest          {ots_summary['committed_digest']} ({ots_summary['digest_identity']})")
             for att in ots_summary["attestations"]:
                 lines.append(f"ots attestation     UNVERIFIED: {att['description']}")
+            hv = ots_summary.get("header_verification")
+            if hv is not None:
+                lines.append(f"ots headers         {hv['status']} (authority: {hv['chain_authority']})")
     data["issues"] = _issues(issues)
     lines += [f"timestamp assurance {result.timestamp_assurance}", f"signature           {result.signature}"]
     lines += _issue_lines(issues)
@@ -601,6 +646,173 @@ def cmd_bundle_amendments(args, out: _Output) -> int:
     return OK if ok else FAILED
 
 
+def cmd_affected_checks(args, out: _Output) -> int:
+    if "\x00" in args.target or args.target.startswith(("\\\\", "//")):
+        raise RefusalError([Issue("", reasons.INVALID_CONTENT_INPUT, "network/UNC paths are refused")])
+    bodies, load_issues = _load_bundle_source(args.target)
+    if load_issues:
+        raise RefusalError(load_issues)
+    changed = _read_record(args.changed)
+    content_map = _load_path_map(args.content_map) if args.content_map else None
+    result = affected_checks(bodies, changed, contents=content_map)
+    s = result["summary"]
+    lines = [
+        f"affected-checks changed={result['changed']['record_type']}/{result['changed']['id']}/r{result['changed']['revision']} "
+        f"changed={s['changed']} ambiguous={s['ambiguous']} unscoped={s['unscoped']} "
+        f"context_changed={s['context_changed']} unchanged={s['unchanged']} "
+        f"unaffected={s['unaffected']} unknown={s['unknown']}"
+    ]
+    for chk in result["checks"]:
+        rec = chk["record"]
+        detail = chk.get("result", chk["status"])
+        lines.append(f"  {rec['id']} r{rec['revision']} ({chk['verdict']}): {chk['status']} [{detail}]")
+    out.emit(result, lines)
+    return OK
+
+
+def cmd_store_rebuild(args, out: _Output) -> int:
+    built_bodies, load_issues = _load_bundle_source(args.file)
+    if load_issues:
+        raise RefusalError(load_issues)
+    ignore = tuple(args.ignore) if args.ignore else ("recorded_by", "recorded_at")
+    store = RecordStore(args.store, writer=bool(args.apply))
+    try:
+        plan = plan_rebuild(store, built_bodies, ignore=ignore)
+        applied_entries = []
+        if args.apply:
+            applied_entries = [e.as_index() for e in apply_rebuild(store, plan, check_profiles=args.profiles)]
+    finally:
+        store.close()
+    payload = {
+        **plan.as_dict(),
+        "applied": bool(args.apply),
+        "appended_count": len(applied_entries),
+        "entries": applied_entries,
+    }
+    c = payload["counts"]
+    lines = [
+        f"rebuild {'APPLIED' if args.apply else 'PLAN'}: "
+        f"new={c['new']} revised={c['revised']} unchanged={c['unchanged']} "
+        f"absent={c['absent']} unresolved={c['unresolved']}"
+    ]
+    for step in payload["steps"]:
+        ref = step["reference"]
+        lines.append(f"  {step['action']:<9} {ref['record_type']}/{ref['id']}/r{ref['revision']} {ref['digest']}")
+    out.emit(payload, lines)
+    return OK
+
+
+def cmd_clean_text(args, out: _Output) -> int:
+    raw_bytes = _check_regular_input_path(args.file, "/file").read_bytes()
+    try:
+        raw_text = raw_bytes.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise RefusalError([Issue("/file", reasons.INVALID_UTF8, str(error))]) from None
+    cleaned = clean_text(raw_text)
+    cleaned_bytes = cleaned.encode("utf-8")
+    if args.out:
+        dest = Path(args.out)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(cleaned_bytes)
+    data = {
+        "rule": TEXT_CLEANING,
+        "raw_digest": content_digest(raw_bytes),
+        "cleaned_digest": content_digest(cleaned_bytes),
+        "text": cleaned,
+    }
+    lines = [f"wrote {args.out} ({data['cleaned_digest']})"] if args.out else [cleaned]
+    out.emit(data, lines)
+    return OK
+
+
+def cmd_schema_list(args, out: _Output) -> int:
+    folder = schema_dir()
+    entries = []
+    for name in ("common", *RECORD_TYPES):
+        raw = folder.joinpath(f"{name}.json").read_bytes()
+        doc = parse_json(raw)
+        entries.append({
+            "name": name,
+            "id": doc.get("$id"),
+            "byte_length": len(raw),
+            "sha256": content_digest(raw),
+        })
+    lines = [f"{e['name']:<22} {e['id']}  {e['sha256']}" for e in entries]
+    out.emit({"schemas": entries}, lines)
+    return OK
+
+
+def cmd_schema_show(args, out: _Output) -> int:
+    valid_names = ("common", *RECORD_TYPES)
+    if args.name not in valid_names:
+        raise _Usage(f"unknown schema {args.name!r} (expected one of {', '.join(valid_names)})")
+    raw = schema_dir().joinpath(f"{args.name}.json").read_bytes()
+    doc = parse_json(raw)
+    if out.as_json:
+        out.emit(doc, [])
+    else:
+        print(raw.decode("utf-8"), end="" if raw.endswith(b"\n") else "\n")
+    return OK
+
+
+def cmd_bundle_report(args, out: _Output) -> int:
+    if "\x00" in args.target or args.target.startswith(("\\\\", "//")):
+        raise RefusalError([Issue("", reasons.INVALID_CONTENT_INPUT, "network/UNC paths are refused")])
+    content_map = _load_path_map(args.content_map) if args.content_map else None
+    exp_manifest = parse_json(_check_regular_input_path(args.expectation, "/expectation").read_bytes()) if args.expectation else None
+    bodies, load_issues = _load_bundle_source(args.target)
+    if load_issues:
+        raise RefusalError(load_issues)
+    rep = verification_report(
+        bodies,
+        contents=content_map,
+        require_content=args.require_content,
+        check_selectors=not args.no_selectors,
+        check_profiles=not args.no_profiles,
+        citation_hygiene=args.citation_hygiene,
+        expected=exp_manifest,
+        title=args.title,
+        subject=args.subject,
+        prepared_for=args.prepared_for,
+        prepared_at=args.prepared_at,
+    )
+    md = render_markdown(rep)
+    if args.out:
+        dest = Path(args.out)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if args.format == "json" or out.as_json:
+            dest.write_text(json.dumps(rep, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+        else:
+            dest.write_text(md, encoding="utf-8")
+    if out.as_json or args.format == "json":
+        print(json.dumps(rep, indent=2, ensure_ascii=False, sort_keys=True))
+    else:
+        print(md, end="")
+    return OK if rep["ok"] else FAILED
+
+
+def cmd_bundle_export(args, out: _Output) -> int:
+    if "\x00" in args.target or args.target.startswith(("\\\\", "//")):
+        raise RefusalError([Issue("", reasons.INVALID_CONTENT_INPUT, "network/UNC paths are refused")])
+    bodies, load_issues = _load_bundle_source(args.target)
+    if load_issues:
+        raise RefusalError(load_issues)
+    if args.format == "prov-json":
+        exported = export_prov_json(bodies)
+    else:
+        exported = export_in_toto(bodies, predicate_type=args.predicate_type)
+    serialized = json.dumps(exported, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
+    if args.out:
+        dest = Path(args.out)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(serialized, encoding="utf-8")
+    if out.as_json or not args.out:
+        print(serialized, end="")
+    else:
+        print(f"wrote {args.format} export to {args.out}")
+    return OK
+
+
 # ------------------------------------------------------------------ parser
 
 
@@ -636,6 +848,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--expected-digest", help="expected sha256:... digest")
     p.add_argument("--store", help="store whose records resolve the record's references")
     p.add_argument("--ots", help="detached OpenTimestamps proof (.ots) to parse offline")
+    p.add_argument("--block-headers", help="JSON file of caller-supplied block headers for offline .ots Merkle root verification")
     p.add_argument("--profiles", action="store_true", help="also check packaged dependency profiles under extensions")
     p.set_defaults(handler=cmd_verify)
 
@@ -681,6 +894,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--truncate-torn-tail", action="store_true", required=True)
     p.add_argument("--confirm", action="store_true", required=True)
     p.set_defaults(handler=cmd_store_repair)
+    p = store.add_parser("rebuild", parents=[common], help="plan or apply an incremental rebuild from a fresh JSONL build")
+    p.add_argument("store")
+    p.add_argument("file", help="JSONL file of freshly built revision-1 records")
+    p.add_argument("--apply", action="store_true", help="write planned new/revised records into the store (default: dry-run plan)")
+    p.add_argument("--ignore", action="append", default=[], help="top-level field to ignore when comparing (repeatable; default recorded_by, recorded_at)")
+    p.add_argument("--profiles", action="store_true", help="enforce dependency profiles when applying")
+    p.set_defaults(handler=cmd_store_rebuild)
 
     p = sub.add_parser("evaluate", parents=[common], help="evaluate forecasts and narrative candidates")
     source = p.add_mutually_exclusive_group(required=True)
@@ -703,7 +923,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--content-map", help="JSON mapping 'type/id/rN' to retained content file paths")
     p.add_argument("--require-content", action="store_true", help="fail if any retained snapshot or descriptor lacks content bytes")
     p.add_argument("--no-selectors", action="store_true", help="skip source_assertion selector checks")
-    p.add_argument("--no-profiles", action="store_true", help="skip dependency, edition-review and citation-hygiene profile checks")
+    p.add_argument("--no-profiles", action="store_true", help="skip dependency, edition-review, amendment, claim-support, page-evidence and citation-hygiene profile checks")
     p.add_argument("--check-embedded", action="store_true", help="check embedded pins and {file|path, sha256} references in JSON artifacts")
     p.add_argument("--embedded-map", help="JSON mapping embedded locator strings to file paths")
     p.add_argument("--expectation", help="independently retained expectation manifest JSON")
@@ -722,6 +942,48 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--require-remediated", action="store_true",
                    help="exit non-zero when any edition is remediation_pending or supersede_required")
     p.set_defaults(handler=cmd_bundle_amendments)
+
+    p = bundle.add_parser("report", parents=[common], help="emit a Procedures & Findings verification report (Markdown or JSON)")
+    p.add_argument("target", help="store directory or JSONL file")
+    p.add_argument("--content-map", help="JSON mapping 'type/id/rN' to retained content file paths")
+    p.add_argument("--expectation", help="independently retained expectation manifest JSON")
+    p.add_argument("--require-content", action="store_true")
+    p.add_argument("--no-selectors", action="store_true")
+    p.add_argument("--no-profiles", action="store_true")
+    p.add_argument("--citation-hygiene", action="store_true")
+    p.add_argument("--format", choices=("markdown", "json"), default="markdown")
+    p.add_argument("--title", default="Comuvia Verification Report")
+    p.add_argument("--subject")
+    p.add_argument("--prepared-for")
+    p.add_argument("--prepared-at")
+    p.add_argument("--out", help="write report to this file")
+    p.set_defaults(handler=cmd_bundle_report)
+
+    p = bundle.add_parser("export", parents=[common], help="export verified bundle to W3C PROV-JSON or in-toto Statement v1")
+    p.add_argument("target", help="store directory or JSONL file")
+    p.add_argument("--format", choices=("prov-json", "in-toto"), required=True)
+    p.add_argument("--predicate-type", default="https://comuvia.com/attestation/bundle/v1",
+                   help="predicateType URI for --format in-toto")
+    p.add_argument("--out", help="write exported JSON to this file")
+    p.set_defaults(handler=cmd_bundle_export)
+
+    p = sub.add_parser("affected-checks", parents=[common], help="report which assessments a corrected record touches")
+    p.add_argument("target", help="store directory or JSONL file")
+    p.add_argument("--changed", required=True, help="JSON file of the corrected revision (>= 2)")
+    p.add_argument("--content-map", help="JSON mapping 'type/id/rN' to retained content file paths")
+    p.set_defaults(handler=cmd_affected_checks)
+
+    p = sub.add_parser("clean-text", parents=[common], help="apply the deterministic comuvia text-cleaning rule to a UTF-8 file")
+    p.add_argument("file", help="UTF-8 input text file")
+    p.add_argument("--out", help="write cleaned text to this file")
+    p.set_defaults(handler=cmd_clean_text)
+
+    schema = sub.add_parser("schema", parents=[common], help="inspect packaged authoritative comuvia JSON Schemas").add_subparsers(dest="schema_command", required=True)
+    p = schema.add_parser("list", parents=[common], help="list packaged schema files and SHA-256 digests")
+    p.set_defaults(handler=cmd_schema_list)
+    p = schema.add_parser("show", parents=[common], help="print one packaged JSON Schema")
+    p.add_argument("name", help="schema name (common or a comuvia record type)")
+    p.set_defaults(handler=cmd_schema_show)
     return parser
 
 
@@ -737,6 +999,10 @@ def main(argv: list[str] | None = None) -> int:
         return USAGE
     except RefusalError as error:
         out.emit({"refused": True, "issues": _issues(error.issues)}, ["REFUSED"] + _issue_lines(error.issues))
+        return FAILED
+    except _deps.ChangeNotSuccessor as error:
+        out.emit({"refused": True, "issues": [{"code": reasons.NOT_A_SUCCESSOR, "pointer": "", "message": str(error)}]},
+                 ["REFUSED", f"  {reasons.NOT_A_SUCCESSOR}: {error}"])
         return FAILED
     except FileNotFoundError as error:
         out.emit({"refused": True, "issues": [{"code": "file_not_found", "pointer": "", "message": str(error)}]},

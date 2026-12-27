@@ -1,7 +1,8 @@
 # Publishes one distribution pair to one package index, by manual dispatch only.
 #
-# The version is comuvia's source __version__; it names release/<version>/ and
-# dist-release/<version>/. The build job has no publishing identity. It rebuilds the
+# The version is the dispatched package's source __version__; it names release/<version>/
+# and dist-release/<version>/ (for comuvia 0.1.1, release/0.1.1; for foreglass 0.2.0,
+# release/0.2.0). The build job has no publishing identity. It rebuilds the
 # distributions with the committed recipe (release/<version>/BUILD.md) and fails unless
 # every file listed in release/<version>/SHA256SUMS matches. Only a package whose pair is
 # listed there can be dispatched: a package that is not listed (for 0.1.1, foreglass,
@@ -53,30 +54,38 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: "3.12"
-      - name: Read the version from source
+      - name: Read the dispatched package's version and release line from source
         id: version
+        env:
+          PACKAGE: ${{ inputs.package }}
         run: |
-          version=$(sed -n 's/^__version__ = "\([^"]*\)"$/\1/p' packages/comuvia/src/comuvia/__init__.py)
+          version=$(sed -n 's/^__version__ = "\([^"]*\)"$/\1/p' "packages/${PACKAGE}/src/${PACKAGE}/__init__.py")
           test -n "$version"
+          if [ -f "release/${PACKAGE}-${version}/build-constraints.txt" ]; then
+            release_id="${PACKAGE}-${version}"
+          else
+            release_id="${version}"
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release_id=$release_id" >> "$GITHUB_OUTPUT"
       - name: Build the distributions with the pinned recipe
         env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: python -I tools/build_release.py build --out "dist-release/${VERSION}"
-      - name: Require release/<version>/SHA256SUMS
+          RELEASE_ID: ${{ steps.version.outputs.release_id }}
+        run: python -I tools/build_release.py build --out "dist-release/${RELEASE_ID}" --release "${RELEASE_ID}"
+      - name: Require release/<release_id>/SHA256SUMS
         env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: python -I tools/build_release.py check "dist-release/${VERSION}"
+          RELEASE_ID: ${{ steps.version.outputs.release_id }}
+        run: python -I tools/build_release.py check "dist-release/${RELEASE_ID}" --release "${RELEASE_ID}"
       - name: Select the dispatched package
         id: select
         env:
           PACKAGE: ${{ inputs.package }}
-          VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_ID: ${{ steps.version.outputs.release_id }}
         run: |
           mkdir upload
-          grep -E "  ${PACKAGE}-[0-9][0-9A-Za-z.]*(-py3-none-any\.whl|\.tar\.gz)$" "release/${VERSION}/SHA256SUMS" > selected.sums || true
-          test "$(wc -l < selected.sums)" -eq 2 || { echo "${PACKAGE} is not in release/${VERSION}/SHA256SUMS: nothing to publish" >&2; exit 1; }
-          while read -r _ name; do cp "dist-release/${VERSION}/${name}" upload/; done < selected.sums
+          grep -E "  ${PACKAGE}-[0-9][0-9A-Za-z.]*(-py3-none-any\.whl|\.tar\.gz)$" "release/${RELEASE_ID}/SHA256SUMS" > selected.sums || true
+          test "$(wc -l < selected.sums)" -eq 2 || { echo "${PACKAGE} is not in release/${RELEASE_ID}/SHA256SUMS: nothing to publish" >&2; exit 1; }
+          while read -r _ name; do cp "dist-release/${RELEASE_ID}/${name}" upload/; done < selected.sums
           cat selected.sums
           echo "sums=$(base64 -w0 selected.sums)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

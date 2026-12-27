@@ -142,8 +142,87 @@ class Catalog(unittest.TestCase):
 
     def test_reading_is_never_a_forecast(self):
         reading = read_reading(FILES["fragility_latest"])
-        self.assertEqual((reading.is_forecast, reading.probability), (False, None))
+        self.assertEqual((reading.is_forecast, reading.probability, reading.levels), (False, None, None))
         self.assertTrue(reading.caveats and "not a forecast" in reading.caveats[0])
+
+    def test_reading_levels_passthrough_is_frozen_and_non_forecast(self):
+        doc = dict(comuvia.parse_json(FILES["fragility_latest"]))
+        doc["levels"] = {
+            "scale": {"min": 0, "max": 1},
+            "thr_watch": 0.25,
+            "thr_elevated": 0.4,
+            "thr_fragile": 0.55,
+            "definition": "Each threshold is the lower bound of its level.",
+        }
+        reading = read_reading(json.dumps(doc).encode("utf-8"))
+        self.assertEqual((reading.is_forecast, reading.probability), (False, None))
+        self.assertIsNotNone(reading.levels)
+        self.assertEqual(dict(reading.levels["scale"]), {"min": 0, "max": 1})
+        self.assertEqual(
+            (reading.levels["thr_watch"], reading.levels["thr_elevated"], reading.levels["thr_fragile"]),
+            (0.25, 0.4, 0.55),
+        )
+        with self.assertRaises(TypeError):
+            reading.levels["thr_watch"] = 0.3  # type: ignore[index]
+        with self.assertRaises(TypeError):
+            reading.levels["scale"]["min"] = -1  # type: ignore[index]
+
+    def test_counts_basis_is_recognized_top_level_field(self):
+        from foreglass.intake import drift_findings
+
+        doc = dict(comuvia.parse_json(FILES["ledger"]))
+        doc["counts_basis"] = {"included": "published_full_lanes", "excluded": "withheld_internal_lanes"}
+        ledger_bytes = json.dumps(doc).encode("utf-8")
+        catalog = LaneCatalog.from_bytes(ledger_bytes)
+        self.assertEqual(catalog.ledger["counts_basis"]["included"], "published_full_lanes")
+        self.assertIn("counts_basis", foreglass.FIELD_MEANINGS)
+        top_level_unknown = [f for f in drift_findings(doc) if f.where == "ledger"]
+        self.assertEqual(top_level_unknown, [])
+
+    def test_held_commitment_and_seal_reveal_are_recognized_lane_fields(self):
+        from foreglass.catalog import KNOWN_COMMITMENT_FIELDS
+        from foreglass.intake import drift_findings
+
+        doc = dict(comuvia.parse_json(FILES["ledger"]))
+        lanes = [dict(row) for row in doc["lanes"]]
+        lanes[0]["held_commitment"] = {
+            "recipe": "comuvia.held-lane-commitment/v2",
+            "sha256": "8b101f1756f63f7dce642772b4bd09f9f8762e16cd2edc4ba1cac8ad405589bc",
+        }
+        lanes[0]["seal_reveal"] = {
+            "recipe": "comuvia.held-lane-commitment/v2",
+            "salt": "".join(f"{b:02x}" for b in range(32)),
+            "core": '{"criteria": "c", "due": "2099-12-31", "id": "x", "kind": "binary", "metric": "m", "predicted": 0.5, "run_id": "r", "runtime_id": "rt"}',
+        }
+        doc["lanes"] = lanes
+        self.assertIn("held_commitment", foreglass.FIELD_MEANINGS)
+        self.assertIn("seal_reveal", foreglass.FIELD_MEANINGS)
+        self.assertIn("held_commitment", KNOWN_COMMITMENT_FIELDS)
+        lane_unknown = [f for f in drift_findings(doc) if f.field in ("held_commitment", "seal_reveal")]
+        self.assertEqual(lane_unknown, [])
+        catalog = LaneCatalog(doc)
+        self.assertNotIn("held_commitment", catalog.lanes[0].unknown_fields)
+        self.assertNotIn("seal_reveal", catalog.lanes[0].unknown_fields)
+
+        doc["commitments"] = [
+            {
+                "id": "held-v2-sample",
+                "held_commitment": {
+                    "recipe": "comuvia.held-lane-commitment/v2",
+                    "sha256": "8b101f1756f63f7dce642772b4bd09f9f8762e16cd2edc4ba1cac8ad405589bc",
+                },
+                "sealed_at": "2026-12-20",
+            },
+            {
+                "id": "held-extra-key",
+                "core_sha256": "0" * 64,
+                "sealed_at": "2026-10-01",
+                "unexpected_commitment_field": True,
+            },
+        ]
+        c_findings = [f for f in drift_findings(doc) if f.where.startswith("commitment:")]
+        self.assertEqual(len(c_findings), 1)
+        self.assertEqual((c_findings[0].where, c_findings[0].field), ("commitment:held-extra-key", "unexpected_commitment_field"))
 
 
 class Normalization(unittest.TestCase):

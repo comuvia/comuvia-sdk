@@ -1,0 +1,153 @@
+{
+  "fixture": "page-evidence",
+  "content_identity": [
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-notice",
+        "revision": 1
+      },
+      "digest": "sha256:b1d3ecc19a7f61a9969608b64f2f95642579200f12d42a110b9ad63421cad757"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-notice-redacted",
+        "revision": 1
+      },
+      "digest": "sha256:983b804a64e60119e8d8aa4c03c61cede8c298f00b87cfbb2d1c284a872e5346"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-letter",
+        "revision": 1
+      },
+      "digest": "sha256:3a99d01817d0cc86bcd9afdef07b6dcc3179ab4c4ffdaf1606856d8a659b0472"
+    }
+  ],
+  "record_digests": {
+    "artifact_descriptor/art-notice-file/r1": "sha256:93311565a5cb67dd0f63665851be5c275f8a60daabe752682c7e93efbb3ee2fb",
+    "artifact_descriptor/art-notice-image/r1": "sha256:df9ef3689dec999d3bb564d0c1263ef753315b10a7be9083e8363dff849da5ca",
+    "artifact_descriptor/art-notice-raw-text/r1": "sha256:a2b121bcac258e1038d3abdde1fa1f1f579156db70448c2681160e40a23d1c19",
+    "resource_snapshot/snap-notice/r1": "sha256:2315a4aa054ce5b5260496517058cbce0e46495d1a389e8ef6819576c5c0c70d",
+    "resource_snapshot/snap-notice-redacted/r1": "sha256:b90ccdbc2252a6f60b2c1047935a84f9d33a905e1987b6cd28953e43c9b55e46",
+    "resource_snapshot/snap-letter/r1": "sha256:a5b409d07e50094d97e68f2e7f620611f4099414b2cfc3384abe9b7f9d018fed",
+    "source_assertion/stmt-received/r1": "sha256:9c56a52f27e794eda51d34758df672d1e96d6bae3c911fae499434550723a788",
+    "source_assertion/stmt-keys/r1": "sha256:dcc76afc9d25f2421cb485de0c940cf3729736aec9ec0060777ebe790aa4bf71",
+    "source_assertion/quote-keys/r1": "sha256:fa3b07e91fa950c573df93b9498b30e948d50019e29df8e2d71cc3fbc3f2f752",
+    "source_assertion/quote-stamp/r1": "sha256:847f6ca163180e02f0606db4823f60b20269771ebd048d2863434a394cc81576",
+    "source_assertion/quote-keys-redacted/r1": "sha256:ef682661c1c603782e7a8c5acf148c0d4d5bd3d6c30ebb7d5c00b312b21451b6",
+    "assessment/check-keys/r1": "sha256:35c14894869572b682cf12a1704466e3429c2d90395250972b358bdf4794d805",
+    "assessment/check-received/r1": "sha256:d8ca1efb23ee57300c537b8e801b08112c8f7f3948321f6e9f0082ca70fb47f6"
+  },
+  "page_evidence": {
+    "page": "resource_snapshot/snap-notice/r1",
+    "image": "artifact_descriptor/art-notice-image/r1",
+    "file": "artifact_descriptor/art-notice-file/r1",
+    "raw_text": "artifact_descriptor/art-notice-raw-text/r1",
+    "findings": [
+      {
+        "record": "assessment/check-received/r1",
+        "pointer": "/evidence/0",
+        "code": "evidence_not_filed",
+        "severity": "warning"
+      }
+    ],
+    "probes": [
+      {
+        "name": "another page label",
+        "record": "source_assertion/quote-stamp/r1",
+        "pointer": "/extensions/org.comuvia.page-evidence~1v1/page",
+        "value": "2",
+        "expect": [
+          "page_label_mismatch"
+        ]
+      },
+      {
+        "name": "a region on another image",
+        "record": "source_assertion/quote-stamp/r1",
+        "pointer": "/extensions/org.comuvia.page-evidence~1v1/region/image_digest",
+        "value": "sha256:2775c40fec1dead1e025ead907e5f701dc2d591fb7147fb3c9a34903c5e98b18",
+        "expect": [
+          "page_image_mismatch"
+        ]
+      },
+      {
+        "name": "a box beyond the scale",
+        "record": "source_assertion/quote-stamp/r1",
+        "pointer": "/extensions/org.comuvia.page-evidence~1v1/region/box",
+        "value": [
+          0,
+          0,
+          10001,
+          500
+        ],
+        "expect": [
+          "invalid_page_evidence"
+        ]
+      },
+      {
+        "name": "a box of no height",
+        "record": "source_assertion/quote-stamp/r1",
+        "pointer": "/extensions/org.comuvia.page-evidence~1v1/region/box",
+        "value": [
+          0,
+          500,
+          900,
+          500
+        ],
+        "expect": [
+          "invalid_page_evidence"
+        ]
+      },
+      {
+        "name": "a reader without a role",
+        "record": "source_assertion/quote-stamp/r1",
+        "pointer": "/extensions/org.comuvia.page-evidence~1v1/reading/read_by",
+        "value": "clerk",
+        "expect": [
+          "invalid_page_evidence"
+        ]
+      },
+      {
+        "name": "another raw text",
+        "record": "resource_snapshot/snap-notice/r1",
+        "pointer": "/extensions/org.comuvia.page-evidence~1v1/text/raw_digest",
+        "value": "sha256:2775c40fec1dead1e025ead907e5f701dc2d591fb7147fb3c9a34903c5e98b18",
+        "expect": [
+          "content_digest_mismatch"
+        ]
+      },
+      {
+        "name": "an unknown cleaning rule",
+        "record": "resource_snapshot/snap-notice/r1",
+        "pointer": "/extensions/org.comuvia.page-evidence~1v1/text/cleaning",
+        "value": "my-rule",
+        "expect": [
+          "invalid_page_evidence",
+          "page_not_described"
+        ]
+      },
+      {
+        "name": "a redacted copy of a quote",
+        "record": "resource_snapshot/snap-notice-redacted/r1",
+        "pointer": "/extensions/org.comuvia.page-evidence~1v1/redacted_copy_of",
+        "value": "@source_assertion/quote-keys/r1",
+        "expect": [
+          "invalid_page_evidence",
+          "page_not_described"
+        ]
+      },
+      {
+        "name": "an unfiled redacted copy",
+        "record": "resource_snapshot/snap-notice-redacted/r1",
+        "pointer": "/extensions/org.comuvia.page-evidence~1v1/filing_state",
+        "value": "withdrawn",
+        "expect": [
+          "evidence_not_filed"
+        ]
+      }
+    ]
+  }
+}

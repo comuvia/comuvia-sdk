@@ -333,6 +333,14 @@ class RecordStore:
                 problems.append(Issue(f"{INDEX}:{number}", reasons.INDEX_ENTRY_INVALID, str(error)))
         return entries, tail, problems
 
+    def _index_is_torn(self) -> bool:
+        """Whether the final index line is incomplete, read from the end of the file only."""
+        with open(self.path / INDEX, "rb") as index:
+            if index.seek(0, os.SEEK_END) == 0:
+                return False
+            index.seek(-1, os.SEEK_END)
+            return index.read(1) != b"\n"
+
     def entries(self) -> tuple[StoreEntry, ...]:
         """Index entries in sequence order (a torn final line is not an entry)."""
         return tuple(self._entries if self._entries is not None else self._read_index()[0])
@@ -389,7 +397,7 @@ class RecordStore:
         """Append one record body. Re-appending an identical body is a no-op."""
         if self._lock_fd is None or self._entries is None:
             raise _refuse(reasons.READ_ONLY_STORE, "open the store with writer=True to append")
-        if self._read_index()[1]:
+        if self._index_is_torn():
             raise _refuse(reasons.INDEX_TORN, "the final index line is incomplete; an operator must run truncate_torn_tail")
         issues = validate(body)
         if issues:

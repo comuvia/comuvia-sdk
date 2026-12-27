@@ -1,0 +1,2 @@
+System: Summarize the verified daily check metrics without inventing figures.
+Task: Read check_metrics.json.

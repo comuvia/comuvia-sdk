@@ -1,0 +1,78 @@
+{
+  "fixture": "statement-checks",
+  "content_identity": [
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-lease-page-1",
+        "revision": 1
+      },
+      "digest": "sha256:48d03a3c40f0c33af6da828c99f3f2b642fa819f3709e1f760bd6195d3e6c013"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-letter",
+        "revision": 1
+      },
+      "digest": "sha256:6cc5eb1064d8929a868998d0883d20728c6e43821c77cb118c998e186741ceb7"
+    },
+    {
+      "record": {
+        "record_type": "resource_snapshot",
+        "id": "snap-lease-page-1",
+        "revision": 2
+      },
+      "digest": "sha256:fb65871b550af10ff2061a14413e2b1c18b29ea038e4130d58aecbcb04602cef"
+    }
+  ],
+  "record_digests": {
+    "resource_snapshot/snap-lease-page-1/r1": "sha256:b4a8d182fe90f926bb7e499b826c83c502f01362750353ad8fa8cd7de56c46f8",
+    "resource_snapshot/snap-letter/r1": "sha256:2a524ed0284810c417160332b8d178b24736eba327034aeab965fe21b308bee3",
+    "source_assertion/stmt-start/r1": "sha256:0ed44edc24a18eda4812f3b418ecb5d012f2ee6cb03b31ce417c4928510d4733",
+    "source_assertion/lease-start/r1": "sha256:6ee9f7d239aeef0dc31e9ca7c7b96324531933644f5a2d594d5b9c7b0de3f359",
+    "assessment/check-start/r1": "sha256:04e7490ef1e6496173144e3c44ed4bc3dea106589ad82ccd45fa8853d27784ba",
+    "source_assertion/stmt-rent/r1": "sha256:436a72dcd0304f035775360f6c3d681fdb61afe1eeadc91f4fb9b3d67d8889da",
+    "source_assertion/lease-rent/r1": "sha256:2e644c58663c66841086f58679db6280032a276a5c91337c8c6fab12cf49d3d2",
+    "assessment/check-rent/r1": "sha256:e8707ffd11299d8815aef8fad990c7e5203b5026d2cb4a09f42596b393f55108",
+    "source_assertion/stmt-deposit/r1": "sha256:75b97f60e823473a2bfc7f6956f403c2289f21bfc93a70f50356c5e389540491",
+    "source_assertion/lease-deposit/r1": "sha256:c32e6586ae23a2ef4ad586d6b2099e838bb9317cdf08ab0d742ef3504a014052",
+    "assessment/check-deposit/r1": "sha256:88ee38a0a01fee5e559da9a34ede273cd8547e301c09a47f3ec98b6e53689c8a",
+    "source_assertion/stmt-no-notice/r1": "sha256:9f6ff5d1569cbcc97619563d9e003c05a2aca8ec098efa1ab7cb777039500584",
+    "assessment/check-no-notice/r1": "sha256:5a119082ba9e3fe5c9d313e9f68b64d4233d3096bdc97d28611dc0c3ec3c1f1e",
+    "resource_snapshot/snap-lease-page-1/r2": "sha256:3e62be299d90edb4a5f0134c151ecb2f2c2a6d825632458fda759a761ff489eb"
+  },
+  "affected_checks": {
+    "changed": "resource_snapshot/snap-lease-page-1/r2",
+    "verify_bundle_ok": true,
+    "results": {
+      "check-deposit": "unchanged",
+      "check-no-notice": "unaffected",
+      "check-rent": "changed",
+      "check-start": "unchanged"
+    },
+    "summary": {
+      "changed": 1,
+      "ambiguous": 0,
+      "unscoped": 0,
+      "context_changed": 0,
+      "unchanged": 2,
+      "unaffected": 1,
+      "unknown": 0
+    },
+    "without_contents": {
+      "changed": 0,
+      "ambiguous": 0,
+      "unscoped": 3,
+      "context_changed": 0,
+      "unchanged": 0,
+      "unaffected": 1,
+      "unknown": 0
+    },
+    "stale_pins": [
+      "lease-deposit",
+      "lease-rent",
+      "lease-start"
+    ]
+  }
+}

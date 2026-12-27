@@ -1,0 +1,34 @@
+{
+  "schema": "comuvia/0.1",
+  "record_type": "resource_snapshot",
+  "id": "snap-lease-page-1",
+  "revision": 1,
+  "predecessor": null,
+  "data_origin": "synthetic",
+  "resource_type": "document_page",
+  "locator": "https://example.org/statement-checks/snap-lease-page-1",
+  "language": "en",
+  "source_version": {
+    "unknown": "not_stated_on_the_page"
+  },
+  "source_published_at": {
+    "date": "2030-02-20",
+    "precision": "day"
+  },
+  "captured_at": "2031-04-02T09:00:00Z",
+  "captured_assets": [
+    "text"
+  ],
+  "not_captured": [
+    "images",
+    "layout"
+  ],
+  "content": {
+    "media_type": "text/plain; charset=utf-8",
+    "retained": true,
+    "byte_length": 194,
+    "digest": "sha256:48d03a3c40f0c33af6da828c99f3f2b642fa819f3709e1f760bd6195d3e6c013"
+  },
+  "recorded_by": "fixture:records-desk",
+  "recorded_at": "2031-04-02T09:00:00Z"
+}
